@@ -357,6 +357,7 @@ body.welcoming #info,body.welcoming #star{visibility:hidden}
 .wpriv{display:flex;gap:10px;align-items:flex-start;background:var(--pri2);border:1px solid #cfe6dc;color:var(--ink);border-radius:12px;padding:12px;font-size:14px;line-height:1.45}.wpriv .ico{flex:none;width:20px;height:20px;color:var(--pri);margin-top:1px}
 .wfoot{display:flex;gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}.wfoot .btn{min-height:48px;flex:1}.wfoot .wback{flex:.5}
 .mpriv{margin-top:10px;text-align:center}
+.ophc{margin-top:12px}.ophc h3{display:flex;align-items:center;gap:6px}.ophc .ldbar{margin:4px 0 10px}
 </style>
 </head>
 <body>
@@ -833,8 +834,16 @@ function more(){setHeader("More",false);navOn("more");
  <div class="mlist">${row("tools","calc","Calculators","Ash, extractive, moisture, swelling, foaming, stomatal index…")}
  ${row("saved","star","Saved",plural(store.fav.length,"saved item"))}
  ${row("about","info","About & content check","Version, credits and spreadsheet check")}</div>
+ <div class="card ophc" id="ophc"><h3>${ico("image")} Offline photos</h3><p id="ophs" class="aka" style="margin:0 0 8px">Checking…</p><div class="ldbar" id="ophb" hidden><i style="width:0%"></i></div><button class="btn wide" id="ophd" hidden>Download all photos</button></div>
  <div class="appver">EliXiR Lab v${esc(APP_VERSION)}<br><span class="dev">Developed by Dr. Mahmoud Sallam</span><br><button id="vchk">Check for updates</button></div>
  <p class="disc mpriv"><b>Privacy:</b> the app counts anonymous visits, which pages and tools are opened (by name only), and the two optional welcome answers (role and college). Results, notes, photos and anything you type are never sent. No names, emails, accounts or cookies. <a href="privacy.html">Privacy policy</a></p>`;bind();
+ (async()=>{const s=$("#ophs"),b=$("#ophd"),bar=$("#ophb");if(!s)return;if(!("caches" in window)){s.textContent="Not available in this browser.";return}
+  const upd=async()=>{const all=OPH.list().length,miss=(await OPH.missing()).length;if(!document.contains(s))return;
+   s.textContent=miss?`${all-miss} of ${all} photos saved for use without internet.`:`All ${all} photos are saved – they work without internet.`;b.hidden=!miss;if(OPH.busy&&miss)s.textContent+=" Downloading in the background…"};
+  await upd();
+  b.onclick=async()=>{if(!navigator.onLine){toast("You're offline – connect and try again");return}b.hidden=true;bar.hidden=false;
+   await OPH.run((n,t)=>{const i=bar.querySelector("i");if(i)i.style.width=Math.round(n/t*100)+"%";if(document.contains(s))s.textContent=`Downloading… ${n} of ${t}`});
+   bar.hidden=true;await upd();toast("Photos saved for offline use")}})();
  $("#vchk").onclick=async e=>{const b=e.target,say=t=>b.textContent=t;
   if(!navigator.onLine)return say("You're offline – connect and try again");
   try{const r=await navigator.serviceWorker.getRegistration();if(!r)return say("Up to date");say("Checking…");await r.update();
@@ -1736,6 +1745,19 @@ function welcome(){let done=false;try{done=localStorage.getItem("elx-welcome")==
   el.querySelector("#wsk").onclick=()=>close(true);el.querySelector("#wbk").onclick=s1;el.querySelector("#wgo").onclick=()=>close("both")};
  s1();fit();requestAnimationFrame(fit)}
 
+/* ===== Offline photos: every photo named in the content is saved once, then works without internet ===== */
+const OPH={C:"elixir-img",busy:false,
+ bad(){try{const o=JSON.parse(localStorage.getItem("elx-ph404")||"{}");return o.v===APP_VERSION?o.l:[]}catch(e){return []}},
+ markBad(u){const l=this.bad();if(!l.includes(u))l.push(u);try{localStorage.setItem("elx-ph404",JSON.stringify({v:APP_VERSION,l}))}catch(e){}},
+ list(){const s=new Set(),walk=o=>{if(!o)return;if(typeof o==="string"){(o.match(/[\w.-]+\.(?:jpe?g|png|webp)/gi)||[]).forEach(f=>s.add(f));return}if(Array.isArray(o))o.forEach(walk);else if(typeof o==="object")Object.values(o).forEach(walk)};
+  try{[R,T,A].forEach(walk)}catch(e){}const b=this.bad();return [...s].map(f=>imgSrc(f)).filter(u=>!b.includes(u))},
+ async missing(){if(!("caches" in window))return [];const c=await caches.open(this.C),out=[];for(const u of this.list())if(!await c.match(u,{ignoreSearch:true}))out.push(u);return out},
+ async run(onp){if(this.busy||!("caches" in window)||!navigator.onLine)return;this.busy=true;try{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  const c=await caches.open(this.C),todo=await this.missing(),tot=todo.length;let n=0;
+  const one=async u=>{try{const r=await fetch(u,{cache:"no-cache"});if(r.ok)await c.put(u,r);else if(r.status===404)this.markBad(u)}catch(e){}n++;onp&&onp(n,tot)};
+  const q=todo.slice();await Promise.all([0,1,2].map(async()=>{while(q.length&&navigator.onLine)await one(q.shift())}))}finally{this.busy=false}},
+ auto(){const cn=navigator.connection;if(cn&&(cn.saveData||/2g/.test(cn.effectiveType||"")))return;setTimeout(()=>this.run(),6000)}};
+addEventListener("online",()=>OPH.auto());
 function route(){document.body.classList.remove("trainer");const h=location.hash.slice(1);window.scrollTo(0,0);GC.page(h);
  if(!h||h==="tests")return testsHome();if(h==="reagents")return home();if(h==="search")return search();if(h==="saved")return saved();if(h==="tools")return tools();if(h==="more")return more();if(h==="start")return startHere();if(h==="atlas")return atlasHome();if(h.startsWith("calc-"))return calc(h.slice(5));if(h.startsWith("as-"))return asection(h.slice(3));if(h.startsWith("ag-"))return agroup(h.slice(3));if(h==="families")return families();if(h.startsWith("fam-"))return family(decodeURIComponent(h.slice(4)));if(h.startsWith("a-"))return atlasItem(h.slice(2));if(h==="about")return about();if(h==="results")return results();if(h.startsWith("sheet-"))return sheet(h.slice(6));if(h==="leaves")return leaves();if(h==="microscope-trainer")return microTrainer();if(h.startsWith("lw-"))return leafStep(+h.slice(3));if(h.startsWith("leaf-"))return leafView(h.slice(5));
  if(h.startsWith("ts-"))return tsection(h.slice(3));if(h.startsWith("s-"))return section(h.slice(2));
@@ -1750,7 +1772,7 @@ $("#back").onclick=()=>{if(history.length>1)history.back();else go("")};
 $("#info").onclick=()=>go("about");
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));
 route();
-GC.init();welcome();
+GC.init();welcome();OPH.auto();
 loadContent();
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 </script>

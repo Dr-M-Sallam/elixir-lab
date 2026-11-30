@@ -206,6 +206,9 @@ nav button.on::after{display:none!important}
 .phgrid{flex-wrap:wrap;gap:8px;overflow:visible}
 .phgrid .pimg{height:56px!important;width:56px!important;background-size:cover;border-radius:10px}
 .phgrid .pimg:first-child{width:100%!important;height:220px!important;background-size:contain;background-color:var(--bg);border-radius:12px}
+.phgrid.swipe{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.phgrid.swipe::-webkit-scrollbar{display:none}
+.phgrid.swipe .pimg,.phgrid.swipe .pimg:first-child{flex:0 0 calc(46% - 4px);width:auto!important;height:220px!important;background-size:contain;background-color:var(--bg);border-radius:12px;scroll-snap-align:start}
+.phdots{display:flex;justify-content:center;gap:5px;margin-top:8px}.phdots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:.2s}.phdots i.on{background:var(--pri);width:16px;border-radius:3px}
 .phgrid.two{flex-wrap:nowrap}.phgrid.two .pimg,.phgrid.two .pimg:first-child{flex:1 1 0;min-width:0;width:auto!important;height:220px!important;background-size:contain;background-color:var(--bg);border-radius:12px}
 .ptabs .addph{flex-direction:column;justify-content:center;gap:3px;min-height:150px;border:1.5px dashed var(--line);border-radius:12px;text-align:center;padding:12px}
 .ptabs .addph .ico{width:24px;height:24px;color:var(--pri)}.ptabs .addph>b{color:var(--ink);font-size:14px}.ptabs .addph small{font-size:12.5px}
@@ -911,7 +914,7 @@ function test(id){const t=tById(id);if(!t)return testsHome();setHeader(tsec(t.c)
  ${t.ctl?`<div class="card"><h3>Controls</h3>${esc(t.ctl)}</div>`:""}
  ${t.pc.length?`<div class="card note"><h3>${ico("warn")} Precautions & sources of error</h3><ul class="pc">${t.pc.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}
  <div class="btnrow"><button class="btn pri" id="copy">Copy procedure</button></div>`;
- bind();tickable();zoomable();$("#copy").onclick=()=>copyText(testText(t))}
+ bind();tickable();zoomable();phDots();$("#copy").onclick=()=>copyText(testText(t))}
 
 const APP_VERSION=self.APP_VERSION||"0.0.0",APP_BUILD="v"+APP_VERSION;
 const IMG_EXT=[".jpg",".jpeg",".JPG",".JPEG",".png",".PNG",".webp"];
@@ -1111,7 +1114,7 @@ function tstHtml(s){const L=String(s).split(/\n+/).map(x=>x.trim()).filter(Boole
  return L.map((x,i)=>{const m=x.match(/^([^:→]{2,70}):\s*(.*)$/);const nm=m?m[1].trim():"",tx=m?m[2]:x;
   return `<div class="tst1"><span class="tnum">${i+1}</span><div>${nm?`<b class="tname">${esc(nm)}</b>`:""}${nm?"<br>":""}${esc(nm?tx.charAt(0).toUpperCase()+tx.slice(1):tx)}</div></div>`}).join("")}
 function phPane(key,list,cap,title,on){const f=(list||[])[0];
- return `<div class="gal tpane${on?" on":""}" data-pane="${key}"><div class="atlimgs rimgs phgrid${(list||[]).length===2?" two":""}">${(list||[]).map(x=>`<span class="pimg" role="img" aria-label="${esc(cap)}" data-cap="${esc(cap+" – "+title)}" data-src="${esc(encodeURI(imgSrc(x)))}"></span>`).join("")}</div>
+ return `<div class="gal tpane${on?" on":""}" data-pane="${key}"><div class="atlimgs rimgs phgrid${(list||[]).length===2?" two":(list||[]).length>2?" swipe":""}">${(list||[]).map(x=>`<span class="pimg" role="img" aria-label="${esc(cap)}" data-cap="${esc(cap+" – "+title)}" data-src="${esc(encodeURI(imgSrc(x)))}"></span>`).join("")}</div>
  <div class="phline addph">${ico("image")}<b>Photo coming soon</b></div></div>`}
 /* ===== PLANT MORPHOLOGY (drawings + term page) ===== */
 const MS="#157a57",MF="#e8f4ee",MV="#8cc4ab";
@@ -1322,7 +1325,7 @@ function instItem(a,S){setHeader(S.n,true,"a:"+a.id);navOn("atlas");
  ${card("x","Common mistakes",L("mist").length?bl(L("mist")):"","mistcard")}
  ${a.rel&&a.rel.length?`<div class="card"><h3 class="ph3">Related tests, calculators & instruments</h3><div class="chips">${a.rel.map(linkChip).join("")}</div></div>`:""}
  ${pv||nx?`<div class="pnav">${pv?`<button class="pn" data-go="a-${pv.id}"><small>‹ Previous</small><b>${esc(pv.n)}</b></button>`:"<span></span>"}${nx?`<button class="pn nx" data-go="a-${nx.id}"><small>Next ›</small><b>${esc(nx.n)}</b></button>`:"<span></span>"}</div>`:""}`;
- bind();zoomable();chkPh();slimHead(a.n,"")}
+ bind();zoomable();phDots();chkPh();slimHead(a.n,"")}
 function atlasItem(id){const a=aById(id);if(!a)return atlasHome();const S=asec(a.s);if(S&&S.g==="inst")return instItem(a,S);if(S&&S.g==="morph")return morphItem(a,S);setHeader(S?S.n:"Atlas",true,"a:"+id);navOn("atlas");
  const micro=((S||{}).g||"micro")==="micro",org=!micro&&a.s!=="unorg";
  const users=micro?A.filter(x=>x.id!==a.id&&(x.rel||[]).includes(a.id)):[];
@@ -1351,11 +1354,15 @@ function atlasItem(id){const a=aById(id);if(!a)return atlasHome();const S=asec(a
  ${pv||nx?`<div class="pnav">${pv?`<button class="pn" data-go="a-${pv.id}"><small>‹ Previous</small><b>${esc(pv.n)}</b></button>`:"<span></span>"}${nx?`<button class="pn nx" data-go="a-${nx.id}"><small>Next ›</small><b>${esc(nx.n)}</b></button>`:"<span></span>"}</div>`:""}`;
  app.querySelectorAll(".ptabs .tab").forEach(b=>b.onclick=()=>{app.querySelectorAll(".ptabs .tab").forEach(x=>x.classList.toggle("on",x===b));
   app.querySelectorAll(".ptabs .tpane").forEach(p=>p.classList.toggle("on",p.dataset.pane===b.dataset.tab))});
- bind();zoomable();chkPh();
+ bind();zoomable();phDots();chkPh();
  /* thumbnails: tap swaps into the big photo; big photo opens zoom */
- app.querySelectorAll(".phgrid").forEach(g=>g.addEventListener("click",e=>{const t=e.target.closest(".pimg"),m=g.querySelector(".pimg");if(g.classList.contains("two")||!t||t===m||!t.dataset.url||!m.dataset.url)return;
+ app.querySelectorAll(".phgrid").forEach(g=>g.addEventListener("click",e=>{const t=e.target.closest(".pimg"),m=g.querySelector(".pimg");if(g.classList.contains("two")||g.classList.contains("swipe")||!t||t===m||!t.dataset.url||!m.dataset.url)return;
   e.stopImmediatePropagation();e.preventDefault();[m.style.backgroundImage,t.style.backgroundImage]=[t.style.backgroundImage,m.style.backgroundImage];[m.dataset.url,t.dataset.url]=[t.dataset.url,m.dataset.url]},true));
  slimHead(a.n,a.fam||"")}
+/* swipe galleries (3+ photos): dots under the row follow the scroll */
+function phDots(){app.querySelectorAll(".phgrid.swipe").forEach(g=>{const n=()=>g.querySelectorAll(".pimg").length;let d=g.nextElementSibling;if(!d||!d.classList.contains("phdots")){d=document.createElement("div");d.className="phdots";g.after(d)}
+  const draw=()=>{const k=n(),per=Math.max(1,Math.round(g.clientWidth/((g.querySelector(".pimg")||{}).offsetWidth||1))),pages=Math.max(1,k-per+1),i=Math.min(pages-1,Math.round(g.scrollLeft/(((g.querySelector(".pimg")||{}).offsetWidth||1)+8)));d.innerHTML=pages>1?Array.from({length:pages},(_,j)=>`<i class="${j===i?"on":""}"></i>`).join(""):""};
+  g.addEventListener("scroll",draw,{passive:true});draw();setTimeout(draw,1500)})}
 function chkPh(){document.querySelectorAll(".gal").forEach(g=>{const has=!!g.querySelector(".pimg");g.querySelector(".phline").style.display=has?"none":"flex";g.querySelector(".rimgs").style.display=has?"flex":"none"});
  document.querySelectorAll(".ptabs").forEach(c=>{const panes=[...c.querySelectorAll(".tpane")],full=panes.filter(p=>p.querySelector(".pimg"));
   if(!full.length){panes.forEach((p,i)=>p.classList.toggle("on",!i));c.querySelectorAll(".tab").forEach(t=>t.style.display="none");c.classList.add("nophoto");return}

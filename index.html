@@ -360,6 +360,19 @@ body.welcoming #info,body.welcoming #star{visibility:hidden}
 .wpriv{display:flex;gap:10px;align-items:flex-start;background:var(--pri2);border:1px solid #cfe6dc;color:var(--ink);border-radius:12px;padding:12px;font-size:14px;line-height:1.45}.wpriv .ico{flex:none;width:20px;height:20px;color:var(--pri);margin-top:1px}
 .wfoot{display:flex;gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}.wfoot .btn{min-height:48px;flex:1}.wfoot .wback{flex:.5}
 .mpriv{margin-top:10px;text-align:center}
+.idrug{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden}.idrug[open]{border-color:var(--pri)}
+.idrug summary{list-style:none;display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer}.idrug summary::-webkit-details-marker{display:none}
+.idrug summary>div{flex:1;min-width:0}.idrug summary b{display:block;font-size:16px;color:var(--ink)}.idrug summary small{color:var(--muted);font-size:13.5px}
+.idrug .chev{transition:transform .2s}.idrug[open] .chev{transform:rotate(90deg)}
+.idt{display:flex;flex-direction:column;gap:8px;padding:0 12px 12px}.idt .item{box-shadow:none;background:var(--bg)}.idat{align-self:flex-start;margin-top:2px}
+.bkh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}.bkh b{font-size:16px}.bkh span{color:var(--muted);font-size:14px}
+.bkn{color:var(--muted);font-size:14px;margin:0;padding:10px 0 8px;border-top:1px solid var(--line)}.bkh+.bkn{border-top:0}
+.bkst{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:4px 12px;background:var(--line);color:var(--muted)}.bkst.ok{background:var(--pri2);color:var(--pri)}.bkst.due{background:#fdf0d5;color:#8a5a00}
+.bkbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}.bkbtn .ico{width:18px;height:18px}.bkbtn:disabled{opacity:.5}
+.bkopt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.bkopt input{margin:3px 0 0;width:20px;height:20px;accent-color:var(--pri);flex:none}.bkopt b{display:block;font-size:16px}.bkopt small{color:var(--muted);font-size:13.5px;line-height:1.4}
+.bkopt.on{border-color:var(--pri);background:var(--pri2)}.bkopt.rep b{color:#b3261e}.bkopt.rep.on{border-color:#b3261e;background:#fdeceb}.bkopt.rep input{accent-color:#b3261e}
+#bkwarn{margin:4px 0 12px}
 .ophc{margin-top:12px}.ophc h3{display:flex;align-items:center;gap:6px}.ophc .ldbar{margin:4px 0 10px}
 .rescard .out.hasx{display:block}.rescard .out.hasx>b{display:block;margin:2px 2px 10px}
 .mmt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
@@ -726,6 +739,7 @@ const A=[
 {"id": "mo_cremo", "s": "mo_fruit", "n": "Apiaceae fruits (cremocarps)", "ex": "Fennel, anise, coriander, dill, cumin, ammi", "f": ["Apiaceae fruits are cremocarps: two mericarps joined at the commissure and hanging from a carpophore.", "Identify them by shape, ridges, hairs, and the number and position of the vittae (oil canals).", "Each mericarp normally has 5 primary ridges; coriander also shows secondary ridges."], "ct": "Cremocarps: comparison", "hl": "Seed", "cmp": ["Fennel | Elongated, nearly cylindrical; mericarps often separate; prominent ridges | m_fennel | cr=fennel", "Anise | Pear-shaped; mericarps usually united; short hairs | m_anise | cr=anise", "Coriander | Globular; mericarps united; wavy primary and straight secondary ridges | m_coriander | cr=coriander", "Dill | Dorsally compressed and oval, with broad lateral wings | m_dill | cr=dill", "Cumin | Elongated and tapering; short bristly hairs on the ridges | m_cumin | cr=cumin", "Ammi | Small and ovoid, with slender ridges | m_visnaga, m_ammimajus | cr=visnaga"], "rel": [], "img": [], "ts": [], "de": [], "sz": "", "tst": "", "cat": "", "fam": "", "lat": ""}
 ];
 const ICONS={
+download:'<path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
 c_mm:'<circle cx="6" cy="7" r="2.6"/><circle cx="18" cy="7" r="2.6"/><circle cx="12" cy="17" r="3.2"/><path d="M8.6 7h6.8M7.4 9.3l3 5M16.6 9.3l-3 5"/>',
 cap:'<path d="M2 9.5 12 4.5l10 5-10 5Z"/><path d="M6 11.5v4.8c3.3 2.3 8.7 2.3 12 0v-4.8M22 9.5v5.5"/>',
 c_moist:'<path d="M3 13h18l-1.8 4.3A3 3 0 0 1 16.4 19H7.6a3 3 0 0 1-2.8-1.7Z"/><path d="M8.5 10c-.9-1.3.9-2.2 0-3.5M12 10c-.9-1.3.9-2.2 0-3.5M15.5 10c-.9-1.3.9-2.2 0-3.5"/>',
@@ -820,7 +834,7 @@ function setHeader(t,back,key){if(slimOff){slimOff();slimOff=null}const top=!bac
  $("#hdr").textContent=top?"EliXiR Lab":t;$("#hsub").style.display=top?"block":"none";
  $("#back").style.display=back?"block":"none";$("#info").style.display=top?"flex":"none";$("#logo").style.display=top?"block":"none";
  const st=$("#star");if(key){st.style.display="block";st.innerHTML=ico("star",store.fav.includes(key)?"fill":"");st.onclick=()=>{const i=store.fav.indexOf(key);i<0?store.fav.push(key):store.fav.splice(i,1);save();st.innerHTML=ico("star",i<0?"fill":"");toast(i<0?"Saved":"Removed")}}else st.style.display="none"}
-function navOn(k){if(["tools","saved","about","more"].includes(k))k="more";document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===k))}
+function navOn(k){if(["tools","saved","about","more","backup"].includes(k))k="more";document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===k))}
 function itemR(r){return `<div class="item" data-go="r-${r.id}"><b>${esc(r.n)}</b><span>${esc(r.u)}</span></div>`}
 function itemT(t){return `<div class="item test" data-go="t-${t.id}"><b>${esc(t.n)}</b><span>${esc(t.aim)}</span></div>`}
 function wrap(h){return h?`<div class="list">${h}</div>`:`<div class="empty">Nothing found.</div>`}
@@ -843,10 +857,71 @@ function testsHome(){setHeader("Tests",false);navOn("");
  bind();$("#q").onclick=()=>go("search")}
 function startHere(){setHeader("Start here",true);navOn("");
  app.innerHTML=`<div class="sechead"><p>Prepare the right extract first, then go to the test group you need.</p></div>${wrap(T.filter(t=>t.id.startsWith("p_")).map(itemT).join(""))}`;bind()}
+/* ---------- Backup & restore: one .elixirb file (JSON) with sheets, leaf descriptions, saved items and leaf photos ---------- */
+const BK={
+ sig(){const s=JSON.stringify([store.sheets||[],store.leaves||[],store.fav||[]]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)},
+ last(){try{return JSON.parse(localStorage.getItem("elx-backup")||"null")}catch(e){return null}},
+ counts(d){const sh=(d.sheets||[]).length,lv=(d.leaves||[]).length,ph=d.photos!=null?Object.keys(d.photos).length:(d.leaves||[]).filter(l=>l.photo).length;
+  return `${plural(sh,"result sheet")} · ${plural(lv,"leaf description")} · ${plural(ph,"photo")}`},
+ size(n){return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"},
+ when(t){const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),k=Math.round((day(n)-day(d))/864e5),
+  tm=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});return k===0?"Today, "+tm:k===1?"Yesterday, "+tm:d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+", "+tm},
+ b64(b){return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsDataURL(b)})},
+ async make(){const photos={};for(const l of store.leaves||[])if(l.photo){const b=await PH.get(l.id);if(b){const u=await this.b64(b);if(u)photos[l.id]=u}}
+  return {app:"elixir-lab",kind:"backup",format:1,appVersion:APP_VERSION,created:new Date().toISOString(),sheets:store.sheets||[],leaves:store.leaves||[],fav:store.fav||[],photos}},
+ check(d){if(!d||d.app!=="elixir-lab"||d.kind!=="backup")throw new Error("This is not an EliXiR Lab backup file.");if((d.format||1)>1)throw new Error("This backup was made by a newer version of the app – update the app first.");
+  if(!Array.isArray(d.sheets)||!Array.isArray(d.leaves))throw new Error("The backup file is damaged.");d.fav=Array.isArray(d.fav)?d.fav:[];d.photos=d.photos&&typeof d.photos==="object"?d.photos:{};return d},
+ async putPhoto(k,u){try{const b=await (await fetch(u)).blob();await PH.put(k,b)}catch(e){}},
+ async restore(d,mode){let add={sheets:0,leaves:0};
+  if(mode==="replace"){for(const l of store.leaves||[])if(l.photo)await PH.del(l.id);
+   store.sheets=d.sheets;store.leaves=d.leaves;store.fav=d.fav;add={sheets:d.sheets.length,leaves:d.leaves.length};
+   for(const l of d.leaves)if(l.photo&&d.photos[l.id])await this.putPhoto(l.id,d.photos[l.id])}
+  else{store.sheets=store.sheets||[];store.leaves=store.leaves||[];const hs=new Set(store.sheets.map(s=>s.id)),hl=new Set(store.leaves.map(l=>l.id));
+   for(const s of d.sheets)if(!hs.has(s.id)){store.sheets.push(s);add.sheets++}
+   for(const l of d.leaves)if(!hl.has(l.id)){store.leaves.push(l);add.leaves++;if(l.photo&&d.photos[l.id])await this.putPhoto(l.id,d.photos[l.id])}
+   for(const f of d.fav)if(!store.fav.includes(f))store.fav.push(f)}
+  save();return add}};
+function backup(){setHeader("Backup & restore",true);navOn("more");
+ const L=BK.last(),cur={sheets:store.sheets||[],leaves:store.leaves||[]},empty=!cur.sheets.length&&!cur.leaves.length,fresh=L&&L.sig===BK.sig();
+ app.innerHTML=`<h2 class="ptitle">Backup & restore</h2><p class="psub">Your sheets live on this phone only.</p>
+ <div class="card bkc"><h3>Last backup</h3>${L?`<div class="bkh"><b>${esc(BK.when(L.t))}</b><span>${esc(BK.size(L.size))}</span></div><p class="bkn">${esc(L.counts)}</p>`:`<p class="bkn" style="border:0;padding-top:0">No backup made on this phone yet.</p>`}
+  <span class="bkst ${fresh?"ok":L||!empty?"due":""}">${fresh?"Up to date":L?"Changes since last backup":empty?"Nothing to back up yet":"Not backed up"}</span>
+  ${fresh||empty?"":`<p class="bkn" style="border:0;padding:6px 0 0">Now on this phone: ${esc(BK.counts(cur))}</p>`}</div>
+ <button class="btn pri wide bkbtn" id="bkmk" ${empty?"disabled":""}>${ico("download")} Create backup file</button>
+ <p class="disc" style="margin:8px 4px 14px">Save the file to Files, Google Drive or WhatsApp.</p>
+ <div class="card"><h3>Restore from a backup</h3><p style="margin:0 0 12px">Open a backup file and choose to merge it with this phone's sheets or replace them.</p>
+  <button class="btn wide" id="bkop">Choose backup file</button><input type="file" id="bkf" hidden></div>
+ <div class="card note"><h3>${ico("bulb")} Tip</h3>Back up after each lab session. Sheets that were never backed up are lost if the phone changes or the app is uninstalled.</div>`;
+ $("#bkmk").onclick=async()=>{const b=$("#bkmk");b.disabled=true;try{const d=await BK.make(),txt=JSON.stringify(d),name=`elixir-backup-${today()}.elixirb`,blob=new Blob([txt],{type:"application/octet-stream"});
+   const done=()=>{localStorage.setItem("elx-backup",JSON.stringify({t:Date.now(),size:blob.size,counts:BK.counts(d),sig:BK.sig()}));GC.use&&GC.use("backup-create");backup()};
+   let file=null;try{file=new File([txt],name,{type:"text/plain"})}catch(e){}const canShare=file&&navigator.canShare&&navigator.canShare({files:[file]});
+   const download=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Saved to Downloads");done()}catch(e){toast("Download blocked here – use the installed app")}};
+   modal(`<h3 class="mh">Backup file ready</h3><p class="aka" style="margin:0 0 4px">${esc(name)} · ${esc(BK.size(blob.size))}</p><p class="aka" style="margin:0 0 14px">${esc(BK.counts(d))}</p>
+    <div class="btnrow">${canShare?`<button class="btn pri" id="bsh">Share…</button>`:""}<button class="btn${canShare?"":" pri"}" id="bdl">Download</button></div>
+    <p class="disc" style="margin-top:4px">${canShare?"Share sends it to Google Drive, WhatsApp, Gmail… ":""}Download saves it to your phone's Downloads folder. Keep a copy off this phone.</p>`,
+    (m,close)=>{m.querySelector("#bdl").onclick=()=>{close();download()};const s=m.querySelector("#bsh");if(s)s.onclick=async()=>{try{await navigator.share({files:[file],title:"EliXiR Lab backup"});close();done()}catch(e){if(e&&e.name!=="AbortError")toast("Sharing failed – use Download")}}})}
+  catch(e){toast("Backup failed – please try again")}finally{if(document.contains(b))b.disabled=empty}};
+ $("#bkop").onclick=()=>$("#bkf").click();
+ $("#bkf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let d;
+  try{d=BK.check(JSON.parse(await f.text()))}catch(x){toast(x instanceof SyntaxError?"This is not an EliXiR Lab backup file.":x.message);return}
+  const made=new Date(d.created);
+  modal(`<h3 class="mh">Restore from backup</h3><p class="aka" style="margin:0 0 10px">${esc(f.name)} · ${esc(BK.size(f.size))}</p>
+   <p class="bkn" style="border:0;padding:0;margin:0 0 6px">${esc(BK.counts(d))}</p><p class="bkn" style="margin:0 0 12px">Backed up ${isNaN(made)?"–":esc(made.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+", "+made.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))}</p>
+   <label class="bkopt on"><input type="radio" name="bkm" value="merge" checked><span><b>Merge</b><small>Add what is missing. Sheets already on this phone stay as they are.</small></span></label>
+   <label class="bkopt rep"><input type="radio" name="bkm" value="replace"><span><b>Replace</b><small>Erase this phone's sheets, then load the backup.</small></span></label>
+   <div class="card safety" id="bkwarn" hidden><h3>${ico("warn")} Careful</h3>Replace cannot be undone. Make a fresh backup first if you are not sure.</div>
+   <div class="btnrow"><button class="btn" id="bkc">Cancel</button><button class="btn pri" id="bkr">Restore</button></div>`,
+   (m,close)=>{const opts=[...m.querySelectorAll(".bkopt")];m.querySelectorAll("input[name=bkm]").forEach(r=>r.onchange=()=>{opts.forEach(o=>o.classList.toggle("on",o.querySelector("input").checked));
+     const rep=m.querySelector("input[value=replace]").checked;m.querySelector("#bkwarn").hidden=!rep;const b=m.querySelector("#bkr");b.classList.toggle("danger",rep);b.classList.toggle("pri",!rep)});
+    m.querySelector("#bkc").onclick=close;
+    m.querySelector("#bkr").onclick=async()=>{const mode=m.querySelector("input[name=bkm]:checked").value,b=m.querySelector("#bkr");b.disabled=true;b.textContent="Restoring…";
+     try{const a=await BK.restore(d,mode);close();toast(mode==="replace"?"Backup loaded":a.sheets||a.leaves?`Added ${[a.sheets?plural(a.sheets,"sheet"):"",a.leaves?plural(a.leaves,"leaf description"):""].filter(Boolean).join(" and ")}`:"Nothing new – everything was already here");GC.use&&GC.use("backup-restore");backup()}
+     catch(x){b.disabled=false;b.textContent="Restore";toast("Restore failed – your data was not changed")}}})}}
 function more(){setHeader("More",false);navOn("more");
  const row=(go,ic,n,d)=>`<div class="mrow" data-go="${go}"><span class="sic">${ico(ic)}</span><div><b>${n}</b><small>${d}</small></div><span class="chev">${ico("chev")}</span></div>`;
  app.innerHTML=`<h2 class="ptitle">More</h2><p class="psub">Calculators, saved items and app info.</p>
- <div class="mlist">${row("tools","calc","Calculators","Ash, extractive, moisture, swelling, foaming, stomatal index…")}
+ <div class="mlist"><div class="mrow" data-go="backup"><span class="sic">${ico("download")}</span><div><b>Backup & restore<span class="newb in">NEW</span></b><small>Safe on another phone</small></div><span class="chev">${ico("chev")}</span></div>
+ ${row("tools","calc","Calculators","Ash, extractive, moisture, swelling, foaming, stomatal index…")}
  ${row("saved","star","Saved",plural(store.fav.length,"saved item"))}
  ${row("about","info","About & content check","Version, credits and spreadsheet check")}</div>
  <div class="card ophc" id="ophc"><h3>${ico("image")} Offline photos</h3><p id="ophs" class="aka" style="margin:0 0 8px">Checking…</p><div class="ldbar" id="ophb" hidden><i style="width:0%"></i></div><button class="btn wide" id="ophd" hidden>Download all photos</button></div>
@@ -865,8 +940,19 @@ function more(){setHeader("More",false);navOn("more");
    if(r.installing||r.waiting){say("Updating…");navigator.serviceWorker.addEventListener("controllerchange",()=>location.reload())}else say("Up to date ✓")}catch(x){say("Up to date")}}}
 function section(id){const s=sec(id);if(!s)return home();setHeader(s.n,true);navOn("reagents");
  app.innerHTML=`<div class="sechead"><p>${esc(s.d)}</p></div>${wrap(R.filter(r=>r.s===id).map(itemR).join(""))}`;bind()}
-function tsection(id){const s=tsec(id);if(!s)return testsHome();setHeader(s.n,true);navOn("");
- app.innerHTML=`${s.d?`<div class="sechead"><p>${esc(s.d)}</p></div>`:""}${wrap(T.filter(t=>t.c===id).map(itemT).join(""))}`;bind()}
+/* Tests for identity: grouped by crude drug. A test can also carry its own drug name in t.dr (spreadsheet). */
+const IDRUG={t_agar:"Agar",t_aloe_borax:"Aloes",t_aloe_br:"Aloes",t_aloe_hno3:"Aloes",t_cupraloin:"Aloes",t_asa_h2so4:"Asafoetida",t_umbel:"Asafoetida",t_benzoin:"Benzoin",
+ t_grahe:"Cinchona bark",t_cuac:"Colophony",t_liq:"Liquorice",t_myrrh:"Myrrh",t_nux:"Nux vomica",t_mecon:"Opium",t_rhub:"Rhubarb",t_tragac:"Tragacanth"};
+const IDATL={"Agar":"u_agar","Aloes":"u_aloe","Asafoetida":"u_asafoetida","Benzoin":"u_benzoin","Cinchona bark":"m_cinchona","Colophony":"u_colophony","Liquorice":"m_liquorice","Myrrh":"u_myrrh","Nux vomica":"m_nux","Rhubarb":"m_rhubarb","Tragacanth":"u_tragacanth"};
+function tsection(id){const s=tsec(id);if(!s)return testsHome();setHeader(s.n,true);navOn("");const ts=T.filter(t=>t.c===id);
+ if(id==="ident"){const g={};ts.forEach(t=>{const d=(t.dr||IDRUG[t.id]||"Other").trim();(g[d]=g[d]||[]).push(t)});
+  const names=Object.keys(g).sort((a,b)=>a==="Other"?1:b==="Other"?-1:a.localeCompare(b)),open=sessionStorage.getItem("elx-idrug");
+  app.innerHTML=`<div class="sechead"><p>${esc(s.d||"")} – ${plural(names.length,"drug")}, ${plural(ts.length,"test")}. Tap a drug to see its tests.</p></div>
+  <div class="list idl">${names.map(n=>{const a=IDATL[n]&&aById(IDATL[n]);return `<details class="idrug" data-n="${esc(n)}"${n===open?" open":""}><summary><span class="sic">${ico(a&&(ASECS.find(x=>x.id===a.s)||{}).ic||"drops")}</span><div><b>${esc(n)}</b><small>${plural(g[n].length,"test")}</small></div><span class="chev">${ico("chev")}</span></summary>
+   <div class="idt">${g[n].map(itemT).join("")}${a?`<button class="chip lnk idat" data-go="a-${a.id}">${ico("book")} ${esc(n)} in the Atlas</button>`:""}</div></details>`}).join("")}</div>`;
+  app.querySelectorAll(".idrug").forEach(d=>d.ontoggle=()=>{if(d.open){sessionStorage.setItem("elx-idrug",d.dataset.n);app.querySelectorAll(".idrug").forEach(o=>{if(o!==d)o.open=false})}else if(sessionStorage.getItem("elx-idrug")===d.dataset.n)sessionStorage.removeItem("elx-idrug")});
+  bind();return}
+ app.innerHTML=`${s.d?`<div class="sechead"><p>${esc(s.d)}</p></div>`:""}${wrap(ts.map(itemT).join(""))}`;bind()}
 function search(){setHeader("Search",true);navOn("search");
  app.innerHTML=`<input class="search" id="q" placeholder="Test, reagent, atlas, compound…"><div id="res"></div>`;
  const q=$("#q"),run=()=>{const v=q.value.trim().toLowerCase();
@@ -1759,7 +1845,7 @@ const GC={off:false,loaded:false,last:"",
  ready(){return !this.off&&navigator.onLine&&window.goatcounter&&typeof window.goatcounter.count==="function"},
  sec(h){if(!h||h==="tests"||h==="start"||/^(t|ts)-/.test(h))return "tests";if(h==="reagents"||/^(r|s)-/.test(h))return "reagents";
   if(h==="results"||h==="leaves"||/^(sheet|leaf|lw)-/.test(h))return "results";if(h==="atlas"||h==="families"||h==="microscope-trainer"||/^(a|ag|as|fam)-/.test(h))return "atlas";
-  if(h==="tools"||/^calc-/.test(h))return "calculators";if(h==="more"||h==="about"||h==="saved")return "more";return ""},
+  if(h==="tools"||/^calc-/.test(h))return "calculators";if(h==="more"||h==="about"||h==="saved"||h==="backup")return "more";return ""},
  page(h){const s=this.sec(h);this.item(h);if(!s||s===this.last)return;this.last=s;this.pend=s;this.flush()},
  item(h){const f=(arr,id)=>{try{return arr.find(x=>x.id===id)}catch(e){}},m=/^(t|r|a|calc)-(.+)$/.exec(h||"");
   if(h==="microscope-trainer")return this.use("trainer-open","Microscope trainer opened");if(!m)return;
@@ -1811,7 +1897,7 @@ const OPH={C:"elixir-img",busy:false,
  auto(){const cn=navigator.connection;if(cn&&(cn.saveData||/2g/.test(cn.effectiveType||"")))return;setTimeout(()=>this.run(),6000)}};
 addEventListener("online",()=>OPH.auto());
 function route(){document.body.classList.remove("trainer");const h=location.hash.slice(1);window.scrollTo(0,0);GC.page(h);
- if(!h||h==="tests")return testsHome();if(h==="reagents")return home();if(h==="search")return search();if(h==="saved")return saved();if(h==="tools")return tools();if(h==="more")return more();if(h==="start")return startHere();if(h==="atlas")return atlasHome();if(h.startsWith("calc-"))return calc(h.slice(5));if(h.startsWith("as-"))return asection(h.slice(3));if(h.startsWith("ag-"))return agroup(h.slice(3));if(h==="families")return families();if(h.startsWith("fam-"))return family(decodeURIComponent(h.slice(4)));if(h.startsWith("a-"))return atlasItem(h.slice(2));if(h==="about")return about();if(h==="results")return results();if(h.startsWith("sheet-"))return sheet(h.slice(6));if(h==="leaves")return leaves();if(h==="microscope-trainer")return microTrainer();if(h.startsWith("lw-"))return leafStep(+h.slice(3));if(h.startsWith("leaf-"))return leafView(h.slice(5));
+ if(!h||h==="tests")return testsHome();if(h==="reagents")return home();if(h==="search")return search();if(h==="saved")return saved();if(h==="tools")return tools();if(h==="more")return more();if(h==="backup")return backup();if(h==="start")return startHere();if(h==="atlas")return atlasHome();if(h.startsWith("calc-"))return calc(h.slice(5));if(h.startsWith("as-"))return asection(h.slice(3));if(h.startsWith("ag-"))return agroup(h.slice(3));if(h==="families")return families();if(h.startsWith("fam-"))return family(decodeURIComponent(h.slice(4)));if(h.startsWith("a-"))return atlasItem(h.slice(2));if(h==="about")return about();if(h==="results")return results();if(h.startsWith("sheet-"))return sheet(h.slice(6));if(h==="leaves")return leaves();if(h==="microscope-trainer")return microTrainer();if(h.startsWith("lw-"))return leafStep(+h.slice(3));if(h.startsWith("leaf-"))return leafView(h.slice(5));
  if(h.startsWith("ts-"))return tsection(h.slice(3));if(h.startsWith("s-"))return section(h.slice(2));
  if(h.startsWith("r-"))return reagent(h.slice(2));if(h.startsWith("t-"))return test(h.slice(2));home()}
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}

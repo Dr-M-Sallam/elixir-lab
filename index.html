@@ -1928,6 +1928,18 @@ $("#back").onclick=()=>{if(history.length>1)history.back();else go("")};
 $("#info").onclick=()=>go("about");
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));
 route();
+/* Swipe left/right on the main tab pages to move between Tests, Reagents, Results, Atlas, More */
+(function(){let s=null;const EDGE=24,MIN=70;
+ const tabs=()=>[...document.querySelectorAll("#nav button")];
+ const blocked=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.matches&&e.matches("input,textarea,select,[contenteditable],.modal,[data-noswipe]"))return true;
+   const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+2)return true}return false};
+ document.addEventListener("touchstart",e=>{s=null;if(e.touches.length!==1||!document.body.classList.contains("toplevel")||document.querySelector(".modal")||document.body.classList.contains("trainer"))return;
+  const t=e.touches[0];if(t.clientX<EDGE||t.clientX>innerWidth-EDGE||blocked(e.target))return;s={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
+ document.addEventListener("touchend",e=>{if(!s)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,dt=Date.now()-s.t;s=null;
+  if(Math.abs(dx)<MIN||Math.abs(dx)<Math.abs(dy)*2||dt>700)return;const sel=getSelection&&getSelection();if(sel&&String(sel).length)return;
+  const b=tabs(),i=b.findIndex(x=>x.classList.contains("on"));if(i<0)return;const j=i+(dx<0?1:-1);if(j<0||j>=b.length)return;
+  go(b[j].dataset.go);try{app.animate([{transform:`translateX(${dx<0?36:-36}px)`,opacity:.35},{transform:"none",opacity:1}],{duration:200,easing:"ease-out"})}catch(x){}},{passive:true});
+ document.addEventListener("touchcancel",()=>{s=null},{passive:true})})();
 GC.init();welcome();OPH.auto();
 loadContent();
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}

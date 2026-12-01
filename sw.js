@@ -2,7 +2,7 @@
 importScripts("version.js");
 const VERSION="elixir-lab-v"+self.APP_VERSION;
 const IMG="elixir-img"; /* photos: kept across versions, refreshed in the background */
-const FILES=["./","index.html","version.js","leaf-terms.js","manifest.json","icon-192.png","icon-512.png","icon-maskable-512.png","elixir-lab-content.xlsx","xlsx.mini.min.js","elixir-microscope-prototype.html"];
+const FILES=["./","index.html","version.js","leaf-terms.js","morph-art.js","manifest.json","icon-192.png","icon-512.png","icon-maskable-512.png","elixir-lab-content.xlsx","xlsx.mini.min.js","elixir-microscope-prototype.html"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION&&x!==IMG).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;

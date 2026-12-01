@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="version.js"></script>
-<script src="leaf-terms.js"></script>
+<script src="leaf-terms.js"></script><script src="morph-art.js"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#142b39">
@@ -1283,7 +1283,8 @@ function mLobe(o){const d=+o.d||.5,pin=o.lobe==="pin";let b=`<path d="M0,0 L0,16
  b+=`<path d="${pts.map((p,i)=>`${i?"L":"M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")} Z" fill="${MF}" stroke="${MS}" stroke-width="1.5" stroke-linejoin="round"/>`;
  for(let k=0;k<n;k++){const th=-A+(k+.5)*2*A/n,r=Rr*(1-.25*Math.abs(k-2)/2)*.92;b+=`<path d="M0,-12 L${(r*Math.sin(th)).toFixed(1)},${(-r*Math.cos(th)-12).toFixed(1)}" stroke="${k===2?MS:MV}" stroke-width="${k===2?1.5:1.1}"/>`}
  return mSvg(b,"-66 -80 132 104")}
-function mDraw(spec){const o=mSpec(spec);if(o.inf||o.sym||o.cor||o.ova||o.fr||o.cr)return mDraw2(o);if(o.lobe)return mLobe(o);if(o.ven==="palmate"&&!/shape=/.test(spec))o.shape="orbicular";const st=`<path d="M0,0 L0,14" stroke="${MS}" stroke-width="1.8"/>`;
+function mArtKey(s){return String(s||"").trim().replace(/d=\./g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function mDraw(spec){const MA=self.MORPH_ART||{},art=MA[mArtKey(spec)];if(art)return art;const o=mSpec(spec);if(o.inf||o.sym||o.cor||o.ova||o.fr||o.cr)return mDraw2(o);if(o.lobe)return mLobe(o);if(o.ven==="palmate"&&!/shape=/.test(spec))o.shape="orbicular";const st=`<path d="M0,0 L0,14" stroke="${MS}" stroke-width="1.8"/>`;
  if(o.type){const lf={shape:"elliptic",apex:"acute",base:"rounded"},sm=34;let b="";
   if(o.type==="simple")return mSvg(st+mLeafG({shape:"ovate"},100),"-60 -108 120 126");
   if(o.type==="palmate"||o.type==="trifoliate"){const ang=o.type==="trifoliate"?[-50,0,50]:[-84,-42,0,42,84];b=`<path d="M0,40 L0,-10" stroke="${MS}" stroke-width="1.8"/>`;ang.forEach(a=>b+=mLeafG(lf,o.type==="trifoliate"?52:40,`translate(0,-10) rotate(${a})`));return mSvg(b,"-70 -75 140 120")}

@@ -934,9 +934,9 @@ function backup(){setHeader("Backup & restore",true);navOn("more");
 function more(){setHeader("More",false);navOn("more");
  const row=(go,ic,n,d)=>`<div class="mrow" data-go="${go}"><span class="sic">${ico(ic)}</span><div><b>${n}</b><small>${d}</small></div><span class="chev">${ico("chev")}</span></div>`;
  app.innerHTML=`<h2 class="ptitle">More</h2><p class="psub">Calculators, saved items and app info.</p>
- <div class="mlist"><div class="mrow" data-go="backup"><span class="sic">${ico("download")}</span><div><b>Backup & restore<span class="newb in">NEW</span></b><small>Safe on another phone</small></div><span class="chev">${ico("chev")}</span></div>
- ${row("tools","calc","Calculators","Ash, extractive, moisture, swelling, foaming, stomatal index…")}
+ <div class="mlist">${row("tools","calc","Calculators","Ash, extractive, moisture, swelling, foaming, stomatal index…")}
  ${row("saved","star","Saved",plural(store.fav.length,"saved item"))}
+ <div class="mrow" data-go="backup"><span class="sic">${ico("download")}</span><div><b>Backup & restore<span class="newb in">NEW</span></b><small>Safe on another phone</small></div><span class="chev">${ico("chev")}</span></div>
  ${row("about","info","About & content check","Version, credits and spreadsheet check")}</div>
  <div class="card ophc" id="ophc"><h3>${ico("image")} Offline photos</h3><p id="ophs" class="aka" style="margin:0 0 8px">Checking…</p><div class="ldbar" id="ophb" hidden><i style="width:0%"></i></div><button class="btn wide" id="ophd" hidden>Download all photos</button></div>
  <div class="appver">EliXiR Lab v${esc(APP_VERSION)}<br><span class="dev">Developed by Dr. Mahmoud Sallam</span><br><button id="vchk">Check for updates</button></div>

@@ -1938,7 +1938,7 @@ route();
  document.addEventListener("touchend",e=>{if(!s)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,dt=Date.now()-s.t;s=null;
   if(Math.abs(dx)<MIN||Math.abs(dx)<Math.abs(dy)*2||dt>700)return;const sel=getSelection&&getSelection();if(sel&&String(sel).length)return;
   const b=tabs(),i=b.findIndex(x=>x.classList.contains("on"));if(i<0)return;const j=i+(dx<0?1:-1);if(j<0||j>=b.length)return;
-  go(b[j].dataset.go);try{app.animate([{transform:`translateX(${dx<0?36:-36}px)`,opacity:.35},{transform:"none",opacity:1}],{duration:200,easing:"ease-out"})}catch(x){}},{passive:true});
+  go(b[j].dataset.go);try{app.animate([{opacity:.25},{opacity:1}],{duration:180,easing:"ease-out"})}catch(x){}},{passive:true});
  document.addEventListener("touchcancel",()=>{s=null},{passive:true})})();
 GC.init();welcome();OPH.auto();
 loadContent();

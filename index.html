@@ -1326,10 +1326,7 @@ function mDraw(spec){const MA=self.MORPH_ART||{},art=MA[mArtKey(spec)];if(art)re
 function mSvg(b,vb){return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${b}</svg>`}
 function mParts(hl){const P=[["Apex",[0,-98],[-44,-104],"end"],["Veins",[17,-76],[52,-80],"start"],["Margin",[34,-50],[52,-52],"start"],["Lamina",[-10,-42],[-50,-60],"end"],["Midrib",[0,-28],[-46,-26],"end"],["Base",[0,0],[-40,4],"end"],["Petiole",[0,18],[38,24],"start"]];
  let b=`<path d="M0,0 L0,22" stroke="${MS}" stroke-width="2.4"/>`+mLeafG({shape:"ovate"},100);
- P.forEach(([n,[x,y],[lx,ly],an])=>{const on=hl&&n.toLowerCase()===String(hl).toLowerCase();
-  b+=`<path d="M${x},${y} L${lx+(an==="end"?3:-3)},${ly-2}" stroke="#f0b938" stroke-width="${on?1.6:1}" stroke-dasharray="2.5 2"/><circle cx="${x}" cy="${y}" r="${on?3:2}" fill="#f0b938"/>
-  <text x="${lx}" y="${ly+2}" text-anchor="${an}" font-size="${on?10:8.5}" font-weight="700" fill="${on?MS:"#26323a"}">${n}</text>`});
- return mSvg(b,"-95 -115 190 150")}
+ return mLab(P,hl,b,"-95 -115 190 150")}
 const shortN=n=>String(n).replace(/\s+(leaf|leaves|leaflets|herb|flowers?|flower heads?|fruits?|bark|seeds?|root|rhizome|wood|stigmas?)$/i,"");
 /* ===== flowers & fruits drawings ===== */
 const MY="#f7e3a3",MP="#fde2e7",MPS="#c0607a";
@@ -1390,7 +1387,8 @@ function mDraw2(o){let b="";
   if(k==="visnaga")b=mE(-7,4,7,18)+mE(7,4,7,18)+mL("M-7,-10 L-7,18 M7,-10 L7,18 M-12,-6 L-12,14 M12,-6 L12,14",.8,MV)+mL("M0,24 L0,40",1.6)+mE(-5,-15,2.5,2.5,MY)+mE(5,-15,2.5,2.5,MY);
   return mSvg(b,VB)}
  return ""}
-function mLab(P,hl,body,vb){P.forEach(([n,[x,y],[lx,ly],an])=>{const on=hl&&n.toLowerCase()===String(hl).toLowerCase();
+function mLab(P,hl,body,vb){const only=hl&&P.some(([n])=>n.toLowerCase()===String(hl).toLowerCase());/* label only the part this page is about */
+ P.forEach(([n,[x,y],[lx,ly],an])=>{const on=hl&&n.toLowerCase()===String(hl).toLowerCase();if(only&&!on)return;
   body+=`<path d="M${x},${y} L${lx+(an==="end"?3:-3)},${ly-2}" stroke="#f0b938" stroke-width="${on?1.6:1}" stroke-dasharray="2.5 2"/><circle cx="${x}" cy="${y}" r="${on?3:2}" fill="#f0b938"/><text x="${lx}" y="${ly+2}" text-anchor="${an}" font-size="${on?10:8.5}" font-weight="700" fill="${on?MS:"#26323a"}">${n}</text>`});return mSvg(body,vb)}
 function mFlowerParts(hl){let b=mL("M0,64 L0,40",2.2)+mP("M16,36 C28,34 40,28 42,20 C30,22 20,28 14,34 Z")+mP("M-16,36 C-28,34 -40,28 -42,20 C-30,22 -20,28 -14,34 Z")
  +mP("M12,34 C28,22 50,-8 46,-26 C34,-22 18,0 8,30 Z",MP,MPS)+mP("M-12,34 C-28,22 -50,-8 -46,-26 C-34,-22 -18,0 -8,30 Z",MP,MPS)

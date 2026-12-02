@@ -4,7 +4,7 @@
 // step   : {id, title, hint, a (Atlas term id), groups:[...]}
 // group  : {id, label, kind:"chips"|"range"|"text", multi, join ("and"|"to"), cols, show(sel) , opts:[...]}
 // group.def : default value(s) for a new description; option.na : "not assessed" (never written into the text)
-// option : {id, l (label), t (word used in the description; default = label in lower case),
+// option : {id, l (label), hide (old option: kept so saved descriptions still read, not offered), t (word used in the description; default = label in lower case),
 //           d (drawing key in DRAW), a (Atlas id, overrides the step's), c (colour swatch), h (sub-heading row)}
 // DRAW   : key -> either a drawing spec for the built-in engine ("margin=serrate") or a full "<svg …>" string.
 //          Replace any value with your own SVG to change a drawing.
@@ -16,32 +16,33 @@ const DRAW={
  t_simple:"type=simple",
  t_pinnatifid:"lobe=pin;d=.45", t_pinnatipartite:"lobe=pin;d=.75", t_pinnatisect:"lobe=pin;d=.96",
  t_palmatifid:"lobe=palm;d=.4", t_palmatipartite:"lobe=palm;d=.72", t_palmatisect:"lobe=palm;d=.95",
- t_pintri:"type=pintri", t_paripinnate:"type=paripinnate", t_imparipinnate:"type=imparipinnate", t_bipinnate:"type=bipinnate",
+ t_pintri:"type=pintri", t_trifoliate:"type=trifoliate", t_paripinnate:"type=paripinnate", t_imparipinnate:"type=imparipinnate", t_bipinnate:"type=bipinnate",
  t_paltri:"type=trifoliate", t_digitate:"type=palmate",
  // arrangement
  a_alternate:"arr=alternate", a_opposite:"arr=opposite", a_decussate:"arr=decussate", a_whorled:"arr=whorled",
  // shape
- s_linear:"shape=linear;base=cuneate", s_lanceolate:"shape=lanceolate", s_oblong:"shape=oblong", s_elliptic:"shape=elliptic",
- s_ovate:"shape=ovate", s_obovate:"shape=obovate;base=cuneate;apex=obtuse", s_orbicular:"shape=orbicular;apex=obtuse",
+ s_linear:"shape=linear", s_lanceolate:"shape=lanceolate", s_oblong:"shape=oblong", s_elliptic:"shape=elliptic",
+ s_ovate:"shape=ovate", s_obovate:"shape=obovate", s_orbicular:"shape=orbicular;apex=obtuse",
  s_cordate:"shape=ovate;base=cordate", s_spathulate:"shape=spathulate;apex=rounded",
  s_reniform:svg("-62 -96 124 116",`<path d="M0,-6 L0,16" stroke="${S}" stroke-width="1.8"/><path d="M0,-12 C-10,0 -56,-2 -58,-36 C-60,-70 -24,-84 0,-78 C24,-84 60,-70 58,-36 C56,-2 10,0 0,-12 Z" fill="${F}" stroke="${S}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0,-12 L0,-76 M0,-12 L-40,-60 M0,-12 L40,-60 M0,-12 L-50,-28 M0,-12 L50,-28" stroke="${V}" stroke-width="1.1" fill="none"/>`),
  s_sagittate:svg("-62 -108 124 132",`<path d="M0,-6 L0,22" stroke="${S}" stroke-width="1.8"/><path d="M0,-100 C22,-72 30,-38 26,-12 L36,18 L12,-2 C8,-5 4,-7 0,-7 C-4,-7 -8,-5 -12,-2 L-36,18 L-26,-12 C-30,-38 -22,-72 0,-100 Z" fill="${F}" stroke="${S}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0,-7 L0,-96 M0,-10 L26,12 M0,-10 L-26,12" stroke="${V}" stroke-width="1.1" fill="none"/>`),
  s_hastate:svg("-62 -108 124 132",`<path d="M0,-6 L0,22" stroke="${S}" stroke-width="1.8"/><path d="M0,-100 C18,-72 20,-42 17,-18 L48,-12 L44,-2 L10,-4 Q0,-7 -10,-4 L-44,-2 L-48,-12 L-17,-18 C-20,-42 -18,-72 0,-100 Z" fill="${F}" stroke="${S}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0,-6 L0,-96 M0,-8 L42,-8 M0,-8 L-42,-8" stroke="${V}" stroke-width="1.1" fill="none"/>`),
  // apex
- ap_acute:"apex=acute;shape=elliptic", ap_acuminate:"apex=acuminate;shape=elliptic", ap_obtuse:"apex=obtuse;shape=elliptic",
- ap_rounded:"apex=rounded;shape=elliptic", ap_truncate:"apex=truncate;shape=elliptic", ap_emarginate:"apex=emarginate;shape=obovate",
- ap_mucronate:"apex=mucronate;shape=obovate", ap_cuspidate:"apex=cuspidate;shape=elliptic",
+ ap_acute:"apex=acute", ap_acuminate:"apex=acuminate", ap_obtuse:"apex=obtuse",
+ ap_rounded:"apex=rounded;shape=elliptic", ap_truncate:"apex=truncate;shape=elliptic", ap_emarginate:"apex=emarginate",
+ ap_mucronate:"apex=mucronate", ap_cuspidate:"apex=cuspidate;shape=elliptic",
  // base
- b_cuneate:"base=cuneate;shape=obovate", b_acute:"base=acute;shape=elliptic", b_rounded:"base=rounded", b_truncate:"base=truncate",
- b_cordate:"base=cordate", b_oblique:"base=unequal;shape=elliptic", b_decurrent:"base=decurrent;shape=elliptic", b_auriculate:"base=auriculate;shape=lanceolate",
+ b_cuneate:"base=cuneate", b_acute:"base=acute", b_rounded:"base=rounded", b_truncate:"base=truncate",
+ b_cordate:"base=cordate", b_oblique:"base=unequal", b_decurrent:"base=decurrent", b_auriculate:"base=auriculate",
+ b_sagittate:"base=sagittate", b_hastate:"base=hastate", b_reniform:"base=reniform",
  // margin
  m_entire:"margin=entire", m_serrate:"margin=serrate", m_dentate:"margin=dentate", m_crenate:"margin=crenate",
  m_serrulate:"margin=serrulate", m_undulate:"margin=undulate", m_spiny:"margin=spiny;shape=elliptic", m_lobed:"margin=sinuate", m_revolute:"margin=revolute",
  // venation
- v_pinnate:"ven=pinnate;shape=elliptic", v_palmate:"ven=palmate", v_parallel:"ven=parallel;shape=linear", v_arcuate:"ven=arcuate;shape=elliptic",
+ v_pinnate:"ven=pinnate", v_palmate:"ven=palmate", v_parallel:"ven=parallel", v_arcuate:"ven=arcuate;shape=elliptic",
  v_dichotomous:svg("-62 -112 124 134",`<path d="M0,0 L0,20" stroke="${S}" stroke-width="1.8"/><path d="M-3,-4 C-30,-30 -60,-70 -44,-98 Q0,-116 44,-98 C60,-70 30,-30 3,-4 Z" fill="${F}" stroke="${S}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0,-4 L-12,-40 L-24,-72 M-12,-40 L-6,-80 M0,-4 L12,-40 L24,-72 M12,-40 L6,-80 M-24,-72 L-36,-96 M-24,-72 L-20,-100 M24,-72 L36,-96 M24,-72 L20,-100 M-6,-80 L-10,-104 M-6,-80 L-2,-106 M6,-80 L10,-104 M6,-80 L2,-106" stroke="${V}" stroke-width="1.1" fill="none"/>`),
  // surface
- h_glabrous:"surf=glabrous;shape=elliptic", h_pubescent:"surf=pubescent;shape=elliptic", h_tomentose:"surf=tomentose;shape=elliptic", h_scabrous:"surf=scabrous;shape=elliptic",
+ h_glabrous:"surf=glabrous", h_pubescent:"surf=pubescent", h_tomentose:"surf=tomentose;shape=elliptic", h_scabrous:"surf=scabrous", h_glandular:"surf=glandular",
  g_glossy:"surf=glossy;shape=elliptic", g_dull:"surf=dull;shape=elliptic",
  x_coriaceous:"surf=coriaceous;shape=elliptic", x_membranous:"surf=membranous;shape=elliptic", x_succulent:"surf=succulent;shape=elliptic",
  // petiole, stipules, sheath
@@ -56,25 +57,30 @@ const STEPS=[
    {h:"Simple"},{id:"simple",l:"Simple",d:"t_simple",cat:"simple"},
    {h:"Lobed"},{id:"pinnatifid",l:"Pinnatifid",d:"t_pinnatifid",cat:"lobed"},{id:"pinnatipartite",l:"Pinnatipartite",d:"t_pinnatipartite",cat:"lobed"},{id:"pinnatisect",l:"Pinnatisect",d:"t_pinnatisect",cat:"lobed"},
    {id:"palmatifid",l:"Palmatifid",d:"t_palmatifid",cat:"lobed"},{id:"palmatipartite",l:"Palmatipartite",d:"t_palmatipartite",cat:"lobed"},{id:"palmatisect",l:"Palmatisect",d:"t_palmatisect",cat:"lobed"},
-   {h:"Compound – pinnate"},{id:"pintri",l:"Trifoliate (pinnate)",t:"pinnately trifoliate",d:"t_pintri",cat:"compound"},{id:"paripinnate",l:"Paripinnate",d:"t_paripinnate",cat:"compound"},{id:"imparipinnate",l:"Imparipinnate",d:"t_imparipinnate",cat:"compound"},{id:"bipinnate",l:"Bipinnate",d:"t_bipinnate",cat:"compound"},
-   {h:"Compound – palmate"},{id:"paltri",l:"Trifoliate (palmate)",t:"palmately trifoliate",d:"t_paltri",cat:"compound"},{id:"digitate",l:"Digitate",d:"t_digitate",cat:"compound"}]},
+   {h:"Compound"},{id:"trifoliate",l:"Trifoliate (ternate)",t:"trifoliate (ternate)",d:"t_trifoliate",cat:"compound"},{id:"paripinnate",l:"Paripinnate",d:"t_paripinnate",cat:"compound"},{id:"imparipinnate",l:"Imparipinnate",d:"t_imparipinnate",cat:"compound"},{id:"bipinnate",l:"Bipinnate (doubly pinnate)",t:"bipinnate (doubly pinnate)",d:"t_bipinnate",cat:"compound"},{id:"digitate",l:"Palmately compound",t:"palmately compound",d:"t_digitate",cat:"compound"},
+   {id:"pintri",l:"Trifoliate (pinnate)",t:"pinnately trifoliate",d:"t_pintri",cat:"compound",hide:true},{id:"paltri",l:"Trifoliate (palmate)",t:"palmately trifoliate",d:"t_paltri",cat:"compound",hide:true}]},
   {id:"leaflets",kind:"range",label:"Number of leaflets",unit:"",word:"leaflets",int:true,show:s=>{const o=LT.opt("type",s.type);return !!o&&o.cat==="compound"}}]},
  {id:"arr",title:"Arrangement on the stem",hint:"How leaves sit at each node (phyllotaxis).",a:"mo_arr",groups:[
-  {id:"arr",cols:3,opts:[{id:"alternate",l:"Alternate",d:"a_alternate"},{id:"opposite",l:"Opposite",d:"a_opposite"},{id:"decussate",l:"Opposite decussate",t:"opposite decussate",d:"a_decussate"},{id:"whorled",l:"Whorled",d:"a_whorled"},{id:"na",l:"Not available",t:""}]}]},
+  {id:"arr",cols:3,opts:[{id:"alternate",l:"Alternate",d:"a_alternate"},{id:"opposite",l:"Opposite (superposed)",t:"opposite (superposed)",d:"a_opposite"},{id:"decussate",l:"Opposite decussate",t:"opposite decussate",d:"a_decussate"},{id:"whorled",l:"Whorled",d:"a_whorled"},{id:"na",l:"Not available",t:""}]}]},
  {id:"shape",title:"Shape",hint:"Outline of the lamina (or of a leaflet).",a:"mo_shape",groups:[
-  {id:"shape",cols:3,opts:[{id:"linear",l:"Linear",d:"s_linear"},{id:"lanceolate",l:"Lanceolate",d:"s_lanceolate"},{id:"oblong",l:"Oblong",d:"s_oblong"},{id:"elliptical",l:"Elliptical",d:"s_elliptic"},{id:"ovate",l:"Ovate",d:"s_ovate"},{id:"obovate",l:"Obovate",d:"s_obovate"},
-   {id:"orbicular",l:"Orbicular",d:"s_orbicular"},{id:"cordate",l:"Cordate",d:"s_cordate"},{id:"reniform",l:"Reniform",d:"s_reniform"},{id:"sagittate",l:"Sagittate",d:"s_sagittate"},{id:"hastate",l:"Hastate",d:"s_hastate"},{id:"spathulate",l:"Spathulate",d:"s_spathulate"},{id:"other",l:"Other (write in note)",t:""}]}]},
+  {id:"shape",cols:3,opts:[{id:"lanceolate",l:"Lanceolate",d:"s_lanceolate"},{id:"ovate",l:"Ovate",d:"s_ovate"},{id:"elliptical",l:"Elliptical",d:"s_elliptic"},{id:"obovate",l:"Obovate",d:"s_obovate"},{id:"oblong",l:"Oblong",d:"s_oblong"},{id:"linear",l:"Linear",d:"s_linear"},{id:"other",l:"Other (write in note)",t:""},
+   {id:"orbicular",l:"Orbicular",d:"s_orbicular",hide:true},{id:"cordate",l:"Cordate",d:"s_cordate",hide:true},{id:"reniform",l:"Reniform",d:"s_reniform",hide:true},{id:"sagittate",l:"Sagittate",d:"s_sagittate",hide:true},{id:"hastate",l:"Hastate",d:"s_hastate",hide:true},{id:"spathulate",l:"Spathulate",d:"s_spathulate",hide:true}]}]},
  {id:"apex",title:"Apex",hint:"The tip of the blade.",a:"mo_apex",groups:[
-  {id:"apex",cols:3,opts:[{id:"acute",l:"Acute",d:"ap_acute"},{id:"acuminate",l:"Acuminate",d:"ap_acuminate"},{id:"obtuse",l:"Obtuse",d:"ap_obtuse"},{id:"rounded",l:"Rounded",d:"ap_rounded"},{id:"truncate",l:"Truncate",d:"ap_truncate"},{id:"emarginate",l:"Emarginate",d:"ap_emarginate"},{id:"mucronate",l:"Mucronate",d:"ap_mucronate"},{id:"cuspidate",l:"Cuspidate",d:"ap_cuspidate"}]}]},
+  {id:"apex",cols:3,opts:[{id:"acute",l:"Acute",d:"ap_acute"},{id:"acuminate",l:"Acuminate",d:"ap_acuminate"},{id:"obtuse",l:"Obtuse",d:"ap_obtuse"},{id:"mucronate",l:"Mucronate",d:"ap_mucronate"},{id:"emarginate",l:"Emarginate",d:"ap_emarginate"},
+   {id:"rounded",l:"Rounded",d:"ap_rounded",hide:true},{id:"truncate",l:"Truncate",d:"ap_truncate",hide:true},{id:"cuspidate",l:"Cuspidate",d:"ap_cuspidate",hide:true}]}]},
  {id:"base",title:"Base",hint:"Where the blade joins the petiole.",a:"mo_base",groups:[
-  {id:"base",cols:3,opts:[{id:"cuneate",l:"Cuneate",d:"b_cuneate"},{id:"acute",l:"Acute",d:"b_acute"},{id:"rounded",l:"Rounded",d:"b_rounded"},{id:"truncate",l:"Truncate",d:"b_truncate"},{id:"cordate",l:"Cordate",d:"b_cordate"},{id:"oblique",l:"Oblique (asymmetric)",t:"oblique (asymmetric)",d:"b_oblique"},{id:"decurrent",l:"Decurrent",d:"b_decurrent"},{id:"auriculate",l:"Auriculate",d:"b_auriculate"}]}]},
+  {id:"base",cols:3,opts:[{id:"truncate",l:"Truncate",d:"b_truncate"},{id:"rounded",l:"Rounded",d:"b_rounded"},{id:"acute",l:"Acute",d:"b_acute"},{id:"cuneate",l:"Cuneate",d:"b_cuneate"},{id:"oblique",l:"Asymmetric (oblique)",t:"asymmetric (oblique)",d:"b_oblique"},{id:"decurrent",l:"Decurrent",d:"b_decurrent"},
+   {id:"sagittate",l:"Sagittate",d:"b_sagittate"},{id:"hastate",l:"Hastate",d:"b_hastate"},{id:"auriculate",l:"Auriculate",d:"b_auriculate"},{id:"cordate",l:"Cordate",d:"b_cordate"},{id:"reniform",l:"Reniform",d:"b_reniform"}]}]},
  {id:"margin",title:"Margin",hint:"The edge of the blade.",a:"mo_margin",groups:[
-  {id:"margin",cols:3,opts:[{id:"entire",l:"Entire",d:"m_entire"},{id:"serrate",l:"Serrate",d:"m_serrate"},{id:"dentate",l:"Dentate",d:"m_dentate"},{id:"crenate",l:"Crenate",d:"m_crenate"},{id:"serrulate",l:"Serrulate",d:"m_serrulate"},{id:"undulate",l:"Undulate",d:"m_undulate"},{id:"spiny",l:"Spiny",d:"m_spiny"},{id:"lobed",l:"Lobed",d:"m_lobed"},{id:"revolute",l:"Revolute",d:"m_revolute"}]}]},
+  {id:"margin",cols:3,opts:[{id:"entire",l:"Entire",d:"m_entire"},{id:"serrate",l:"Serrate",d:"m_serrate"},{id:"dentate",l:"Dentate",d:"m_dentate"},{id:"crenate",l:"Crenate",d:"m_crenate"},{id:"lobed",l:"Sinuate / lobed",t:"sinuate (lobed)",d:"m_lobed"},{id:"revolute",l:"Revolute",d:"m_revolute"},
+   {id:"serrulate",l:"Serrulate",d:"m_serrulate",hide:true},{id:"undulate",l:"Undulate",d:"m_undulate",hide:true},{id:"spiny",l:"Spiny",d:"m_spiny",hide:true}]}]},
  {id:"ven",title:"Venation",hint:"Pattern of the veins.",a:"mo_ven",groups:[
-  {id:"ven",cols:3,opts:[{id:"pinnate",l:"Pinnate reticulate",t:"pinnate reticulate",d:"v_pinnate"},{id:"palmate",l:"Palmate reticulate",t:"palmate reticulate",d:"v_palmate"},{id:"parallel",l:"Parallel",d:"v_parallel"},{id:"arcuate",l:"Arcuate",d:"v_arcuate"},{id:"dichotomous",l:"Dichotomous",d:"v_dichotomous"}]},
+  {id:"ven",cols:3,opts:[{id:"pinnate",l:"Pinnate (reticulate)",t:"pinnate reticulate",d:"v_pinnate"},{id:"palmate",l:"Palmate (reticulate)",t:"palmate reticulate",d:"v_palmate"},{id:"parallel",l:"Parallel",d:"v_parallel"},
+   {id:"arcuate",l:"Arcuate",d:"v_arcuate",hide:true},{id:"dichotomous",l:"Dichotomous",d:"v_dichotomous",hide:true}]},
   {id:"prom",label:"Veins prominent on the lower surface?",cols:2,opts:[{id:"yes",l:"Yes",t:"prominent on the lower surface"},{id:"no",l:"No",t:"not prominent"}]}]},
  {id:"surf",title:"Surface & texture",hint:"Hairs, shine, texture and colour.",a:"mo_surf",groups:[
-  {id:"hair",label:"Hairs",cols:3,opts:[{id:"glabrous",l:"Glabrous",d:"h_glabrous"},{id:"pubescent",l:"Pubescent",d:"h_pubescent"},{id:"tomentose",l:"Tomentose",d:"h_tomentose"},{id:"scabrous",l:"Scabrous",d:"h_scabrous"}]},
+  {id:"hair",label:"Surface",cols:3,opts:[{id:"glabrous",l:"Glabrous",d:"h_glabrous"},{id:"pubescent",l:"Pubescent",d:"h_pubescent"},{id:"scabrous",l:"Scabrous",d:"h_scabrous"},{id:"glandular",l:"Glandular-punctate",t:"glandular-punctate",d:"h_glandular"},
+   {id:"tomentose",l:"Tomentose",d:"h_tomentose",hide:true}]},
   {id:"gloss",label:"Shine",cols:3,opts:[{id:"glossy",l:"Glossy",d:"g_glossy"},{id:"dull",l:"Dull",d:"g_dull"}]},
   {id:"tex",label:"Texture",cols:3,opts:[{id:"coriaceous",l:"Coriaceous (leathery)",t:"coriaceous",d:"x_coriaceous"},{id:"membranous",l:"Membranous (thin)",t:"membranous",d:"x_membranous"},{id:"succulent",l:"Succulent (fleshy)",t:"succulent",d:"x_succulent"}]},
   {id:"cup",label:"Colour – upper surface",multi:true,join:"to",cols:2,text:"Other colour (optional)",opts:COL},

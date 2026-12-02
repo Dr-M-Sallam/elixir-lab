@@ -1760,7 +1760,7 @@ function lfArt(o){const v=o.d&&LT.DRAW[o.d];if(!v)return "";try{return v.trim().
 const atlasOk=id=>!!id&&A.some(x=>x.id===id);
 function lfChips(g,d,st){const cur=[].concat(d.sel[g.id]==null?[]:d.sel[g.id]);
  const pic=g.opts.some(o=>o.d),cols=pic?(g.cols||3):Math.max(2,g.cols||3);
- return `<div class="lgrid c${cols}${pic?" pic":""}">${g.opts.map(o=>o.h?`<div class="lsub">${esc(o.h)}</div>`:(()=>{const on=cur.includes(o.id),art=lfArt(o),at=o.a||st.a;
+ return `<div class="lgrid c${cols}${pic?" pic":""}">${g.opts.filter(o=>!o.hide||cur.includes(o.id)).map(o=>o.h?`<div class="lsub">${esc(o.h)}</div>`:(()=>{const on=cur.includes(o.id),art=lfArt(o),at=o.a||st.a;
   return `<button class="lchip${on?" on":""}" data-g="${g.id}" data-o="${o.id}" aria-pressed="${on}"${atlasOk(at)?` data-at="${at}"`:""}>${art?`<span class="lart">${art}</span>`:""}${o.c?`<span class="sw" style="background:${o.c}"></span>`:""}<span class="ll">${esc(o.l)}</span></button>`})()).join("")}</div>
   ${g.text?`<input class="inp ltx" data-t="${g.id}" value="${esc(d.txt[g.id]||"")}" placeholder="${esc(g.text)}">`:""}`}
 function lfGroup(g,d,st){if(!lfShown(d,g))return "";

@@ -972,13 +972,39 @@ function tsection(id){const s=tsec(id);if(!s)return testsHome();setHeader(s.n,tr
   app.querySelectorAll(".idrug").forEach(d=>d.ontoggle=()=>{if(d.open){sessionStorage.setItem("elx-idrug",d.dataset.n);app.querySelectorAll(".idrug").forEach(o=>{if(o!==d)o.open=false})}else if(sessionStorage.getItem("elx-idrug")===d.dataset.n)sessionStorage.removeItem("elx-idrug")});
   bind();return}
  app.innerHTML=`${s.d?`<div class="sechead"><p>${esc(s.d)}</p></div>`:""}${wrap(ts.map(itemT).join(""))}`;bind()}
+/* ---------- Search with typo tolerance ---------- */
+const SRCH={
+ norm:s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[₀-₉]/g,d=>"0123456789"["₀₁₂₃₄₅₆₇₈₉".indexOf(d)]),
+ key:w=>w.replace(/sch/g,"sh").replace(/ph/g,"f").replace(/ae|oe/g,"e").replace(/y/g,"i").replace(/c(?=[eiy])/g,"s").replace(/[ck]/g,"k").replace(/qu/g,"kw").replace(/(?<=[^s])h/g,"").replace(/(.)\1+/g,"$1"),
+ words:s=>SRCH.norm(s).split(/[^a-z0-9؀-ۿ]+/).filter(w=>w.length>1),
+ dist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,k)=>k),pp=null;
+  for(let x=1;x<=a.length;x++){const c=[x];let lo=x;for(let y=1;y<=b.length;y++){let v=Math.min(p[y]+1,c[y-1]+1,p[y-1]+(a[x-1]===b[y-1]?0:1));
+   if(pp&&x>1&&y>1&&a[x-1]===b[y-2]&&a[x-2]===b[y-1])v=Math.min(v,pp[y-2]+1);c[y]=v;if(v<lo)lo=v}if(lo>max)return max+1;pp=p;p=c}return p[b.length]},
+ /* does query token t loosely match word w (whole word or its beginning)? */
+ near(t,w){if(t.length<4)return false;const max=t.length>=7?2:1,kt=SRCH.key(t),kw=SRCH.key(w);
+  if(kt===kw||kw.startsWith(kt)&&kt.length>=4)return true;
+  if(SRCH.dist(t,w,max)<=max||SRCH.dist(kt,kw,max)<=max)return true;
+  return w.length>t.length&&SRCH.dist(t,w.slice(0,t.length),max)<=max},
+ score(q,title,body){const n=SRCH.norm(title),b=SRCH.norm(body),toks=SRCH.words(q);if(!toks.length)return 0;
+  const qq=SRCH.norm(q).trim();if(n.startsWith(qq))return 100;if(n.includes(qq))return 80;
+  const tw=SRCH.words(title);let s=0;
+  for(const t of toks){if(n.includes(t)){s+=20;continue}if(b.includes(t)){s+=8;continue}
+   if(tw.some(w=>SRCH.near(t,w))){s+=5;continue}
+   if(t.length>=5&&SRCH.words(body).some(w=>SRCH.near(t,w))){s+=2;continue}return 0}
+  return s}};
 function search(){setHeader("Search",true);navOn("search");
- app.innerHTML=`<input class="search" id="q" placeholder="Test, reagent, atlas, compound…"><div id="res"></div>`;
- const q=$("#q"),run=()=>{const v=q.value.trim().toLowerCase();
-  const rs=R.filter(r=>!v||(r.n+" "+r.a+" "+r.u+" "+r.r+" "+r.p.map(p=>p.i.map(i=>i[0]).join(" ")).join(" ")).toLowerCase().includes(v));
-  const ts=T.filter(t=>!v||(t.n+" "+t.aim+" "+t.pos+" "+t.pr.join(" ")).toLowerCase().includes(v));
-  const as=A.filter(a=>!v||(a.n+" "+a.ex+" "+(a.lat||"")+" "+(a.fam||"")+" "+a.f.join(" ")+" "+(asec(a.s)||{}).n).toLowerCase().includes(v));
-  $("#res").innerHTML=(ts.length?`<div class="lbl">Tests (${ts.length})</div>${wrap(ts.map(itemT).join(""))}`:"")+(rs.length?`<div class="lbl">Reagents (${rs.length})</div>${wrap(rs.map(itemR).join(""))}`:"")+(as.length?`<div class="lbl">Atlas (${as.length})</div>${wrap(as.map(itemA).join(""))}`:"")+(!ts.length&&!rs.length&&!as.length?`<div class="empty">Nothing found.</div>`:"");bind()};
+ app.innerHTML=`<input class="search" id="q" placeholder="Test, reagent, atlas, compound…" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="res"></div>`;
+ const q=$("#q"),pick=(arr,f)=>{const v=q.value.trim();if(!v)return arr.map(x=>[x,1]);return arr.map(x=>[x,SRCH.score(v,...f(x))]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])};
+ const run=()=>{const v=q.value.trim();
+  let ts=pick(T,t=>[t.n+" "+(CL[t.id]||""),t.aim+" "+t.pos+" "+t.pr.join(" ")]);
+  let rs=pick(R,r=>[r.n+" "+r.a,r.u+" "+r.r+" "+r.p.map(p=>p.i.map(i=>i[0]).join(" ")).join(" ")]);
+  let as=pick(A,a=>[a.n+" "+(a.lat||""),a.ex+" "+(a.fam||"")+" "+a.f.join(" ")+" "+(asec(a.s)||{}).n]);
+  /* weak matches (a typo matched somewhere in the text only) are dropped when better matches exist */
+  const best=Math.max(0,...[...ts,...rs,...as].map(x=>x[1]));if(best>=5){const k=x=>x[1]>=5;ts=ts.filter(k);rs=rs.filter(k);as=as.filter(k)}
+  ts=ts.map(x=>x[0]);rs=rs.map(x=>x[0]);as=as.map(x=>x[0]);
+  const exact=!v||[...ts,...rs,...as].some(x=>SRCH.norm(JSON.stringify(x)).includes(SRCH.norm(v)));
+  $("#res").innerHTML=(v&&!exact&&(ts.length||rs.length||as.length)?`<p class="disc" style="margin:4px 4px 10px">No exact match for “${esc(v)}” – showing close matches.</p>`:"")
+   +(ts.length?`<div class="lbl">Tests (${ts.length})</div>${wrap(ts.map(itemT).join(""))}`:"")+(rs.length?`<div class="lbl">Reagents (${rs.length})</div>${wrap(rs.map(itemR).join(""))}`:"")+(as.length?`<div class="lbl">Atlas (${as.length})</div>${wrap(as.map(itemA).join(""))}`:"")+(!ts.length&&!rs.length&&!as.length?`<div class="empty">Nothing found.</div>`:"");bind()};
  q.oninput=run;run();setTimeout(()=>q.focus(),50)}
 function saved(){setHeader("Saved",true);navOn("saved");
  const h=store.fav.map(k=>k.startsWith("t:")?(tById(k.slice(2))?itemT(tById(k.slice(2))):""):k.startsWith("a:")?(aById(k.slice(2))?itemA(aById(k.slice(2))):""):(byId(k)?itemR(byId(k)):"")).join("");

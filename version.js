@@ -1,2 +1,2 @@
 // Elixir Lab version – the ONLY place to change it. Format MAJOR.MINOR.PATCH
-self.APP_VERSION="2.33.2";
+self.APP_VERSION="2.35.1";

@@ -1235,8 +1235,9 @@ function mProf(o){const sh=o.shape;let W=.36,f;
  else {W=.36;f=t=>Math.sin(Math.PI*Math.pow(t,.7))}
  const ap=o.apex,bs=o.base;
  return t=>{let v=f(t);
-  if(ap==="obtuse"||ap==="mucronate"||ap==="emarginate"||ap==="cuspidate"){if(t>.55)v=Math.pow(v,1-.6*(t-.55)/.45)}
+  if(ap==="obtuse"||ap==="mucronate"||ap==="cuspidate"){if(t>.55)v=Math.pow(v,1-.6*(t-.55)/.45)}
   if(ap==="rounded"&&t>.5)v=Math.pow(v,1-.85*(t-.5)/.5)
+  if(ap==="emarginate"&&t>.5)v=Math.pow(v,1-.72*(t-.5)/.5)
   if(ap==="truncate"&&t>.82)v=f(.82)*Math.min(1,(1-t)/.012)
   if(ap==="acuminate"&&t>.55)v=f(.55)*Math.pow((1-t)/.45,2.3);
   if(bs==="rounded"||bs==="cordate"||bs==="amplexicaul"||bs==="auriculate"){if(t<.4)v=Math.pow(v,.45+.55*t/.4)}
@@ -1253,19 +1254,19 @@ function mMarg(o,t,h){const m=o.margin,k=Math.min(1,h*9),P=1/10,p=(t/P)%1;if(t<.
  if(m==="spiny"){const q=(t*7)%1;return 9*k*Math.pow(1-Math.abs(2*q-1),5)-2*k}
  if(m==="undulate")return 3.2*k*Math.sin(2*Math.PI*t*7);
  return 0}
-function mLeaf(o,L){L=L||100;const pr=mProf(o),N=90,R=[],Lf=[];
+function mLeaf(o,L){L=L||100;const pr=mProf(o),N=90,R=[],Lf=[],TE=o.apex==="emarginate"?.965:1;
  const unq=o.base==="unequal";
- for(let i=0;i<=N;i++){const t=i/N,h=pr(t)*L;let hr=h+mMarg(o,t,h/L),hl=hr;
+ for(let i=0;i<=N;i++){const t=i/N*TE,h=pr(t)*L;let hr=h+mMarg(o,t,h/L),hl=hr;
   if(unq){const tl=(t-.13)/.87;hl=tl<=0?0:pr(Math.max(0,tl))*L*(1-.0)+mMarg(o,t,h/L)}
   R.push([Math.max(0,hr),-t*L]);Lf.push([-Math.max(0,hl),-t*L])}
  let d;
  if(o.base==="cordate"||o.base==="amplexicaul"||o.base==="auriculate"){const j=Math.round(N*.32),pj=R[j],lj=Lf[j],dp=o.base==="amplexicaul"?22:o.base==="auriculate"?26:17;
   d=`M0,${-L*.07} Q${(pj[0]*1.15).toFixed(1)},${dp} ${pj[0].toFixed(1)},${pj[1].toFixed(1)} `+R.slice(j+1).map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
-  const top=mTop(o,L);d+=top+Lf.slice(j+1).reverse().map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")+` L${lj[0].toFixed(1)},${lj[1].toFixed(1)} Q${(lj[0]*1.15).toFixed(1)},${dp} 0,${-L*.07} Z`}
- else{d="M0,0 "+R.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")+mTop(o,L)+Lf.slice().reverse().map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")+" Z"}
+  const top=mTop(o,L,R[R.length-1]);d+=top+Lf.slice(j+1).reverse().map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")+` L${lj[0].toFixed(1)},${lj[1].toFixed(1)} Q${(lj[0]*1.15).toFixed(1)},${dp} 0,${-L*.07} Z`}
+ else{d="M0,0 "+R.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")+mTop(o,L,R[R.length-1])+Lf.slice().reverse().map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")+" Z"}
  return d}
-function mTop(o,L){if(o.apex==="cuspidate")return ` L2.4,${-L+1} L0,${-L-16} L-2.4,${-L+1} `;if(o.apex==="mucronate")return ` L1.2,${-L-1} L0,${-L-7} L-1.2,${-L-1} `;if(o.apex==="emarginate")return ` L0,${-L+6} `;return " "}
-function mVeins(o,L){L=L||100;const pr=mProf(o),v=o.ven;let s=`<path d="M0,${o.base==="decurrent"?8:0} L0,${-L*.96}" stroke="${MS}" stroke-width="1.6" fill="none"/>`;
+function mTop(o,L,e){if(o.apex==="cuspidate")return ` L2.4,${-L+1} L0,${-L-16} L-2.4,${-L+1} `;if(o.apex==="mucronate")return ` L1.2,${-L-1} L0,${-L-7} L-1.2,${-L-1} `;if(o.apex==="emarginate"&&e){const x=e[0],y=e[1],n=L*.08;/* two rounded lobes meeting in a shallow notch at the midrib */return ` C${(x*.98).toFixed(1)},${(y-L*.035).toFixed(1)} ${(x*.42).toFixed(1)},${(-L-1).toFixed(1)} 0,${(-L+n).toFixed(1)} C${(-x*.42).toFixed(1)},${(-L-1).toFixed(1)} ${(-x*.98).toFixed(1)},${(y-L*.035).toFixed(1)} ${(-x).toFixed(1)},${y.toFixed(1)} `}return " "}
+function mVeins(o,L){L=L||100;const pr=mProf(o),v=o.ven;let s=`<path d="M0,${o.base==="decurrent"?8:0} L0,${-L*(o.apex==="emarginate"?.91:.96)}" stroke="${MS}" stroke-width="1.6" fill="none"/>`;
  if(v==="parallel"){[-.66,-.33,.33,.66].forEach(k=>{let d="";for(let i=1;i<=20;i++){const t=i/21;d+=(i>1?"L":"M")+(k*pr(t)*L).toFixed(1)+","+(-t*L).toFixed(1)+" "}s+=`<path d="${d}" stroke="${MV}" stroke-width="1" fill="none"/>`});return s}
  if(v==="arcuate"){for(let t=.14;t<.7;t+=.14){[1,-1].forEach(sg=>{const w=pr(t+.12)*L,w2=pr(t+.32)*L;s+=`<path d="M0,${(-t*L).toFixed(1)} Q${(sg*w*.95).toFixed(1)},${(-(t+.1)*L).toFixed(1)} ${(sg*w2*.62).toFixed(1)},${(-(t+.34)*L).toFixed(1)}" stroke="${MV}" stroke-width="1" fill="none"/>`})}return s}
  if(v==="palmate"){s="";[[0,.97],[.55,.62],[-.55,.62],[.85,.3],[-.85,.3]].forEach(([k,t])=>{s+=`<path d="M0,${-L*.12} L${(k*pr(t)*L).toFixed(1)},${(-t*L).toFixed(1)}" stroke="${k?MV:MS}" stroke-width="${k?1.1:1.6}" fill="none"/>`});return s}

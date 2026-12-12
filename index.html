@@ -95,10 +95,11 @@ ul.pc{margin:0;padding-left:20px}ul.pc li{margin:5px 0}
 nav button{padding:4px 6px}
 .wide{width:100%;flex:none;margin-bottom:14px;padding:13px}
 .btn.danger{color:var(--warn);border-color:var(--warn)}
-.tipbox{position:relative}.tipbox .tipx{position:absolute;top:-6px;right:-4px;width:40px;height:40px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer}.tipbox .tipx svg{width:22px;height:22px}
-.tipbox .tiphd{display:flex;align-items:center;gap:10px;margin:0 40px 8px 0}.tipbox .tipic{width:34px;height:34px;padding:7px;border-radius:50%;background:#fff6dd;color:#b7860b;flex:none}
-.tipbox .tiphd b{display:block;font-size:17px}.tipbox .tipcat{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.tipbox .tiptx{font-size:16px;line-height:1.55;margin:6px 0 4px}
+.sheetbox.tipsheet{background:linear-gradient(160deg,#1b3447 0%,#1d4152 100%);color:#fff;border-radius:22px 22px 0 0;padding:22px 18px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.tipbox{position:relative}.tipbox .tipx{position:absolute;top:-4px;right:-4px;width:42px;height:42px;border:0;background:none;color:#e6eef2;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer}.tipbox .tipx svg{width:22px;height:22px}
+.tipbox .tiphd{display:flex;align-items:center;gap:14px;margin:0 44px 10px 0}.tipbox .tipic{width:48px;height:48px;padding:11px;border-radius:50%;background:#fff6dd;color:#c8960f;flex:none}
+.tipbox .tiphd b{display:block;font-size:19px;color:var(--gold)}.tipbox .tipcat{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:#a9bdc8;text-transform:uppercase;letter-spacing:.12em}
+.tipbox .tiptx{font-size:16.5px;line-height:1.6;margin:8px 0 2px;color:#f4f7f8}
 .tipsw{margin-left:auto;position:relative;width:44px;height:26px;flex:none}.tipsw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}.tipsw i{position:absolute;inset:0;border-radius:13px;background:var(--line);transition:background .2s}.tipsw i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}.tipsw input:checked+i{background:var(--pri)}.tipsw input:checked+i:after{transform:translateX(18px)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheetbox{background:var(--card);color:var(--ink);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -1922,7 +1923,7 @@ const TIPS=[["Safety", "Always add acid to water, never water to acid. Diluting 
 /* ===== Lab tip on start (once a day; can be turned off) ===== */
 const TIP={K:"elx-tip",get(){try{return JSON.parse(localStorage.getItem(this.K)||"{}")}catch(e){return{}}},set(o){try{localStorage.setItem(this.K,JSON.stringify(Object.assign(this.get(),o)))}catch(e){}},
  show(){if(!TIPS.length)return;const s=this.get(),i=((s.i==null?-1:s.i)+1)%TIPS.length,t=TIPS[i];this.set({i});
-  modal(`<div class="tipbox"><button class="tipx" id="tipx" aria-label="Close">${ico("x")}</button><div class="tiphd">${ico("bulb","tipic")}<div><b>Lab tip</b><span class="tipcat">${esc(t[0])}</span></div></div><p class="tiptx">${esc(t[1])}</p></div>`,(m,close)=>{m.querySelector("#tipx").onclick=close})},
+  modal(`<div class="tipbox"><button class="tipx" id="tipx" aria-label="Close">${ico("x")}</button><div class="tiphd">${ico("bulb","tipic")}<div><b>Lab tip</b><span class="tipcat">${esc(t[0])}</span></div></div><p class="tiptx">${esc(t[1])}</p></div>`,(m,close)=>{m.querySelector(".sheetbox").classList.add("tipsheet");m.querySelector("#tipx").onclick=close})},
  auto(){let w=false;try{w=localStorage.getItem("elx-welcome")!=="1"}catch(e){}if(w||this.get().off)return;
   setTimeout(()=>{if(!document.querySelector(".modal,#welcome"))this.show()},900)}};
 /* ===== One-time welcome (optional; Skip at any point = done) ===== */

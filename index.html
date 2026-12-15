@@ -1231,13 +1231,21 @@ function sheet(id){const s=shById(id);if(!s)return results();setHeader("Results 
  const hint=()=>{$("#hint").textContent=`${s.date} · `+(PEN===null?"Tap to cycle · hold to choose":`Pen ${PEN||"clear"}: tap cells · tap it again to stop`);
   app.querySelectorAll("#pens .pen").forEach(b=>{const on=PEN!==null&&b.dataset.v===PEN;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})};
  hint();app.querySelectorAll("#pens .pen").forEach(b=>b.onclick=()=>{PEN=PEN===b.dataset.v?null:b.dataset.v;hint()});
- let lp=null,held=false;const tbl=app.querySelector("table.rs"),endLp=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+ /* Press timing: under 300 ms = tap (cycle, or the pen); 300–349 ms = cancel window, nothing changes; 350 ms or more = picker.
+    After a hold the finger can slide onto a value and release to apply it. */
+ const LP_MS=350,CANCEL_MS=300;let lp=null,held=false,skip=false,drag=false;const tbl=app.querySelector("table.rs"),endLp=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+ const fire=c=>{endLp();held=true;drag=true;if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}
+  const closePk=valPicker(c,s.v[c.dataset.k]||"",nv=>setCell(c,nv)),stop=()=>{drag=false;removeEventListener("pointerup",up);removeEventListener("pointercancel",stop)},
+   up=e=>{stop();const b=(document.elementFromPoint(e.clientX,e.clientY)||{closest:()=>null}).closest(".vpick button");if(b){setCell(c,b.dataset.v);closePk()}};
+  addEventListener("pointerup",up);addEventListener("pointercancel",stop)};
  tbl.addEventListener("contextmenu",e=>{if(e.target.closest(".cell"))e.preventDefault()});
- tbl.addEventListener("pointerdown",e=>{const c=e.target.closest(".cell");if(!c||e.button>0)return;endLp();held=false;
-  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;held=true;if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}valPicker(c,s.v[c.dataset.k]||"",nv=>setCell(c,nv))},450)}});
+ tbl.addEventListener("pointerdown",e=>{const c=e.target.closest(".cell");if(!c||e.button>0)return;endLp();held=skip=false;
+  lp={c,x:e.clientX,y:e.clientY,t0:e.timeStamp,t:setTimeout(()=>fire(c),LP_MS)}});
  tbl.addEventListener("pointermove",e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)endLp()},{passive:true});
- ["pointerup","pointercancel","pointerleave"].forEach(n=>tbl.addEventListener(n,endLp));
- app.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{if(held){held=false;return}
+ tbl.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false});
+ tbl.addEventListener("pointerup",e=>{if(!lp)return;const d=e.timeStamp-lp.t0,c=lp.c;endLp();if(d>=LP_MS)fire(c);else if(d>=CANCEL_MS)skip=true});
+ ["pointercancel","pointerleave"].forEach(n=>tbl.addEventListener(n,endLp));
+ app.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{if(held){held=false;return}if(skip){skip=false;return}
   if(PEN!==null){setCell(c,PEN);c.classList.add("penhit");setTimeout(()=>c.classList.remove("penhit"),180);return}
   const v=s.v[c.dataset.k]||"";setCell(c,VALS[(VALS.indexOf(v)+1)%VALS.length])});
  $("#notes").oninput=e=>{s.notes=e.target.value;save()};
@@ -1256,7 +1264,7 @@ function valPicker(cell,cur,done){document.querySelectorAll(".vpk-bg,.vpick").fo
  const close=()=>{bg.remove();pk.remove();removeEventListener("scroll",close,true);removeEventListener("keydown",esc_)},esc_=e=>{if(e.key==="Escape")close()};
  bg.addEventListener("contextmenu",e=>e.preventDefault());pk.addEventListener("contextmenu",e=>e.preventDefault());
  bg.onclick=()=>{if(armed)close()};pk.onclick=e=>{const b=e.target.closest("button");if(!b||!armed)return;done(b.dataset.v);close()};
- addEventListener("scroll",close,true);addEventListener("keydown",esc_)}
+ addEventListener("scroll",close,true);addEventListener("keydown",esc_);return close}
 /* Summary per sample. Every recorded result is represented: tests that share a class are never merged into one verdict.
    If they disagree (present / doubtful / absent) the class goes under "Conflicting" with each test's result. */
 function tShort(t){const n=tById(t).n,s=n.replace(/ \(.*\)$/,"").replace(/ test( for .*)?$/i,"").trim();return s||n}

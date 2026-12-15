@@ -128,7 +128,7 @@ p.akas{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .legend.lgd>span{font-weight:500;white-space:nowrap}
 
 .legend{font-size:13px;color:var(--muted);margin:0 2px 12px;display:flex;flex-wrap:wrap;gap:4px 10px}.legend span{font-weight:700}
-.sumrow{padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}.sumrow:last-child{border:0}.muted{color:var(--muted)}
+.cx{color:#b03a2e}.sumrow{padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}.sumrow:last-child{border:0}.muted{color:var(--muted)}
 .ico{width:1.1em;height:1.1em;vertical-align:-0.18em;flex:none}
 .ico.fill{fill:currentColor}
 nav button i .ico{width:23px;height:23px;vertical-align:0}
@@ -1156,7 +1156,7 @@ function about(){setHeader("About",true);navOn("about");
  <p class="disc">Section icons: Microsoft Fluent Emoji 3D (MIT License, © Microsoft Corporation) and custom EliXiR Lab icons. Formulations and procedures follow standard pharmacognosy practical texts and pharmacopoeial practice; minor variations exist between references. Verify against your department's manual or the current pharmacopoeia before official/quantitative use. ${R.length} reagents · ${T.length} test procedures.</p>`}
 
 /* ============ RESULTS SHEETS ============ */
-const CL={"t_lignin": "Lignin", "t_starch": "Starch", "t_cell": "Cellulose", "t_fat": "Fixed oil / fat", "t_muc": "Mucilage", "t_ox": "Ca oxalate / carbonate", "t_tanc": "Tannin cells", "t_aleu": "Aleurone (protein)", "t_alk": "Alkaloids", "t_vitali": "Tropane alkaloids", "t_murex": "Purine alkaloids", "t_thal": "Quinine", "t_vanurk": "Ergot alkaloids", "t_molisch": "Carbohydrates / glycosides", "t_fehling": "Reducing sugars", "t_bened": "Reducing sugars", "t_barf": "Monosaccharides", "t_selw": "Ketoses", "t_bial": "Pentoses", "t_iod": "Starch", "t_nonred": "Non-reducing sugars", "t_osaz": "Sugar identity", "t_keller": "Cardiac glycosides", "t_kedde": "Cardiac glycosides", "t_baljet": "Cardiac glycosides", "t_legal": "Cardiac glycosides", "t_born": "Free anthraquinones", "t_bornm": "Anthraquinone glycosides", "t_cyan": "Cyanogenic glycosides", "t_froth": "Saponins", "t_fecl3": "Phenolics / tannins", "t_gel": "Tannins", "t_lead": "Phenolics", "t_shin": "Flavonoids", "t_alk_fl": "Flavonoids", "t_alcl": "Flavonoids", "t_lb": "Steroids / triterpenes", "t_salk": "Sterols / triterpenes", "t_voil": "Volatile oil", "t_ninh": "Amino acids", "t_biur": "Proteins", "t_xan": "Proteins", "t_h2so4fl": "Flavonoids", "t_kohaq": "Anthraquinones", "t_haemo": "Saponins", "t_sapab": "Saponin type", "t_match": "Catechins / condensed tannins", "t_trim": "Iridoids", "t_iriacid": "Iridoids", "t_qfluor": "Quinine", "t_cuac": "Abietic acid (colophony)", "t_asa_h2so4": "Asafoetida", "t_umbel": "Umbelliferone (asafoetida)", "t_agar": "Agar", "t_aloe_borax": "Aloes (anthranol)", "t_aloe_br": "Aloin (aloes)", "t_aloe_hno3": "Variety of aloes", "t_cupraloin": "Curaçao aloes (isobarbaloin)", "t_benzoin": "Sumatra benzoin (cinnamic acid)", "t_grahe": "Cinchona bark", "t_liq": "Glycyrrhizin (liquorice)", "t_myrrh": "Myrrh", "t_nux": "Strychnine & brucine (nux vomica)", "t_mecon": "Meconic acid (opium)", "t_rhub": "Rhapontic rhubarb (adulterant)", "t_tragac": "Tragacanth (starch grains)", "t_acac_ox": "Gum arabic (oxidase)", "t_acac_pb": "Gum arabic"};
+const CL={"t_lignin": "Lignin", "t_starch": "Starch", "t_cell": "Cellulose", "t_fat": "Fixed oil / fat", "t_muc": "Mucilage", "t_ox": "Ca oxalate / carbonate", "t_tanc": "Tannin cells", "t_aleu": "Aleurone (protein)", "t_alk": "Alkaloids", "t_vitali": "Tropane alkaloids", "t_murex": "Purine alkaloids", "t_thal": "Quinine", "t_vanurk": "Ergot alkaloids", "t_molisch": "Carbohydrates / glycosides", "t_fehling": "Reducing sugars", "t_bened": "Reducing sugars", "t_barf": "Monosaccharides", "t_selw": "Ketoses", "t_bial": "Pentoses", "t_iod": "Starch", "t_nonred": "Non-reducing sugars", "t_osaz": "Sugar identity", "t_keller": "Cardiac glycosides", "t_kedde": "Cardiac glycosides", "t_baljet": "Cardiac glycosides", "t_legal": "Cardiac glycosides", "t_born": "Free anthraquinones", "t_bornm": "Anthraquinone glycosides", "t_cyan": "Cyanogenic glycosides", "t_froth": "Saponins", "t_fecl3": "Phenolics / tannins", "t_gel": "Tannins", "t_lead": "Phenolics", "t_shin": "Flavonoids", "t_alk_fl": "Flavonoids", "t_alcl": "Flavonoids", "t_lb": "Steroids / triterpenes", "t_salk": "Sterols / triterpenes", "t_voil": "Volatile oil", "t_ninh": "Amino acids", "t_biur": "Proteins", "t_xan": "Proteins", "t_h2so4fl": "Flavonoids", "t_kohaq": "Anthraquinones", "t_haemo": "Saponins", "t_sapab": "Saponin type", "t_match": "Catechins / condensed tannins", "t_trim": "Iridoids", "t_iriacid": "Iridoids", "t_qfluor": "Quinine", "t_cuac": "Abietic acid (colophony)", "t_asa_h2so4": "Asafoetida", "t_umbel": "Umbelliferone (asafoetida)", "t_agar": "Agar", "t_aloe_borax": "Aloes (anthranol)", "t_aloe_br": "Aloin (aloes)", "t_aloe_hno3": "Variety of aloes", "t_cupraloin": "Curaçao aloes (isobarbaloin)", "t_benzoin": "Sumatra benzoin (cinnamic acid)", "t_grahe": "Cinchona bark", "t_liq": "Glycyrrhizin (liquorice)", "t_myrrh": "Myrrh", "t_nux": "Strychnine & brucine (nux vomica)", "t_mecon": "Meconic acid (opium)", "t_rhub": "Rhapontic rhubarb (adulterant)", "t_tragac": "Tragacanth (starch grains)", "t_acac_ox": "Gum arabic (oxidase)", "t_acac_pb": "Gum arabic", "t_mc_caff": "Caffeine", "t_mc_nic": "Nicotine", "t_mc_atr": "Atropine", "t_mc_pap": "Papaverine", "t_khellin": "Khellin (khella fruit)"};
 const PRESETS=[];
 function buildPresets(std){PRESETS.splice(0,PRESETS.length);if(std.length)PRESETS.push({id:"std",n:"Standard phytochemical screening",t:std});
  TSECS.forEach(s=>{const ts=T.filter(t=>t.c===s.id&&CL[t.id]).map(t=>t.id);if(ts.length)PRESETS.push({id:s.id,n:s.n,t:ts})});PRESETS.push({id:"custom",n:"Custom – pick tests",t:[]})}
@@ -1215,7 +1215,7 @@ function sheet(id){const s=shById(id);if(!s)return results();setHeader("Results 
  <div class="btnrow"><button class="btn" id="ctab">Copy table</button><button class="btn" id="crep">Copy report</button></div>
  <div class="btnrow"><button class="btn" id="edit">Edit sheet</button><button class="btn danger" id="del">Delete</button></div>
  <p class="disc">“Export as Excel” creates a real .xlsx file. “Copy table” pastes as a table into Excel / Google Sheets (and Word via Paste → Keep text, then Convert text to table). “Copy report” gives a readable summary for WhatsApp or a lab report.</p>`;
- const drawSum=()=>{$("#sum").innerHTML=s.samples.map(x=>{const r=summary(s,x);return `<div class="sumrow"><b>${esc(x.n)}</b><br>${r.pos.length?`<span class="cp">Present:</span> ${r.pos.map(esc).join(", ")}<br>`:""}${r.dbt.length?`<span class="cd">Doubtful:</span> ${r.dbt.map(esc).join(", ")}<br>`:""}${r.neg.length?`<span class="cn">Absent:</span> ${r.neg.map(esc).join(", ")}`:""}${!r.pos.length&&!r.dbt.length&&!r.neg.length?`<span class="muted">No results recorded yet.</span>`:""}</div>`}).join("")};
+ const drawSum=()=>{$("#sum").innerHTML=s.samples.map(x=>{const r=summary(s,x);return `<div class="sumrow"><b>${esc(x.n)}</b><br>${r.cfl.length?`<span class="cx">Conflicting:</span> ${r.cfl.map(esc).join("; ")}<br>`:""}${r.pos.length?`<span class="cp">Present:</span> ${r.pos.map(esc).join(", ")}<br>`:""}${r.dbt.length?`<span class="cd">Doubtful:</span> ${r.dbt.map(esc).join(", ")}<br>`:""}${r.neg.length?`<span class="cn">Absent:</span> ${r.neg.map(esc).join(", ")}`:""}${!r.pos.length&&!r.dbt.length&&!r.neg.length&&!r.cfl.length?`<span class="muted">No results recorded yet.</span>`:""}</div>`}).join("")};
  drawSum();bind();
  app.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{const k=c.dataset.k,v=s.v[k]||"",nv=VALS[(VALS.indexOf(v)+1)%VALS.length];
   if(nv)s.v[k]=nv;else delete s.v[k];c.textContent=nv;c.className="cell "+cellCls(nv);save();drawSum()});
@@ -1224,16 +1224,25 @@ function sheet(id){const s=shById(id);if(!s)return results();setHeader("Results 
  $("#del").onclick=()=>confirmBox(`Delete “${s.title}”? This cannot be undone.`,()=>{store.sheets=store.sheets.filter(x=>x.id!==s.id);save();toast("Deleted");go("results")});
  $("#edit").onclick=()=>editSheet(s)}
 
-function summary(s,x){const best={};liveT(s).forEach(t=>{const lab=CL[t]||tById(t).n,v=s.v[t+"|"+x.id]||"";if(!(lab in best)||RANK[v]>RANK[best[lab]])best[lab]=v});
- const pos=[],dbt=[],neg=[];Object.entries(best).forEach(([l,v])=>{if(RANK[v]>=3)pos.push(`${l} (${v})`);else if(v==="±")dbt.push(l);else if(v==="–")neg.push(l)});return {pos,dbt,neg}}
+/* Summary per sample. Every recorded result is represented: tests that share a class are never merged into one verdict.
+   If they disagree (present / doubtful / absent) the class goes under "Conflicting" with each test's result. */
+function tShort(t){const n=tById(t).n,s=n.replace(/ \(.*\)$/,"").replace(/ test( for .*)?$/i,"").trim();return s||n}
+function summary(s,x,ascii){const by={},fv=v=>ascii&&v==="–"?"-":v,kind=v=>RANK[v]>=3?"p":v==="±"?"d":"a";
+ liveT(s).forEach(t=>{const lab=CL[t]||tById(t).n,v=s.v[t+"|"+x.id]||"";const g=by[lab]=by[lab]||{n:0,r:[]};g.n++;if(v)g.r.push([t,v])});
+ const pos=[],dbt=[],neg=[],cfl=[];Object.entries(by).forEach(([l,g])=>{if(!g.r.length)return;
+  const ks=new Set(g.r.map(([,v])=>kind(v))),each=g.r.map(([t,v])=>`${tShort(t)} ${fv(v)}`).join(", ");
+  if(ks.size>1){cfl.push(`${l}: conflicting (${each})`);return}
+  const k=[...ks][0],multi=g.n>1,names=g.r.map(([t])=>tShort(t)).join(", ");
+  if(k==="p")pos.push(multi?`${l} (${each})`:`${l} (${g.r[0][1]})`);else(k==="d"?dbt:neg).push(multi?`${l} (${names})`:l)});
+ return {pos,dbt,neg,cfl}}
 async function exportXlsx(s){
  try{if(!window.XLSX)await loadScript("xlsx.mini.min.js")}catch(e){try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.mini.min.js")}catch(e2){toast("Excel export not available here");return}}
  GC.use("export-results-xlsx","Results sheet exported");
  const n=s.samples.length,rows=[[s.title],["Date: "+s.date],[],["Test","Detects",...s.samples.map(x=>x.n)]];
  TSECS.forEach(g=>{const ts=s.tests.filter(t=>tById(t)&&tById(t).c===g.id);if(!ts.length)return;rows.push([g.n]);
   ts.forEach(t=>rows.push([tById(t).n,CL[t]||"",...s.samples.map(x=>(s.v[t+"|"+x.id]||"").replace("–","-"))]))});
- const sumStart=rows.length+1;rows.push([],["SUMMARY"],["Sample","Present","Doubtful","Absent"]);
- s.samples.forEach(x=>{const r=summary(s,x);rows.push([x.n,r.pos.join(", ").replace(/–/g,"-")||"-",r.dbt.join(", ")||"-",r.neg.join(", ")||"-"])});
+ const sumStart=rows.length+1;rows.push([],["SUMMARY"],["Sample","Conflicting","Present","Doubtful","Absent"]);
+ s.samples.forEach(x=>{const r=summary(s,x,1);rows.push([x.n,r.cfl.join("; ")||"-",r.pos.join(", ")||"-",r.dbt.join(", ")||"-",r.neg.join(", ")||"-"])});
  if(s.notes)rows.push([],["Notes",s.notes]);
  rows.push([],["Key: + weak, ++ moderate, +++ strong, ± doubtful, - absent"],["Exported from EliXiR Lab"]);
  const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:42},{wch:26},...s.samples.map(()=>({wch:14}))];
@@ -1250,7 +1259,7 @@ async function exportXlsx(s){
   (m,close)=>{m.querySelector("#xdl").onclick=()=>{download();close()};
    const sh=m.querySelector("#xsh");if(sh)sh.onclick=async()=>{try{await navigator.share({files:[file],title:s.title})}catch(e){}close()}})}
 function sheetTSV(s){return ["Test\tDetects\t"+s.samples.map(x=>x.n).join("\t"),...liveT(s).map(t=>`${tById(t).n}\t${CL[t]||""}\t`+s.samples.map(x=>(s.v[t+"|"+x.id]||"").replace("–","-")).join("\t"))].join("\n")}
-function sheetReport(s){return `${s.title}\nDate: ${s.date}\n\n`+s.samples.map(x=>{const r=summary(s,x);return `▸ ${x.n}\n`+liveT(s).map(t=>`  • ${tById(t).n}: ${s.v[t+"|"+x.id]||"not recorded"}`).join("\n")+`\n  Present: ${r.pos.join(", ")||"—"}\n  Absent: ${r.neg.join(", ")||"—"}`+(r.dbt.length?`\n  Doubtful: ${r.dbt.join(", ")}`:"")}).join("\n\n")+(s.notes?`\n\nNotes: ${s.notes}`:"")+`\n\nKey: + weak, ++ moderate, +++ strong, ± doubtful, – absent`}
+function sheetReport(s){return `${s.title}\nDate: ${s.date}\n\n`+s.samples.map(x=>{const r=summary(s,x);return `▸ ${x.n}\n`+liveT(s).map(t=>`  • ${tById(t).n}: ${s.v[t+"|"+x.id]||"not recorded"}`).join("\n")+(r.cfl.length?`\n  Conflicting: ${r.cfl.join("; ")}`:"")+`\n  Present: ${r.pos.join(", ")||"—"}\n  Absent: ${r.neg.join(", ")||"—"}`+(r.dbt.length?`\n  Doubtful: ${r.dbt.join(", ")}`:"")}).join("\n\n")+(s.notes?`\n\nNotes: ${s.notes}`:"")+`\n\nKey: + weak, ++ moderate, +++ strong, ± doubtful, – absent`}
 
 function editSheet(s){
  modal(`<h3 class="mh">Edit sheet</h3>

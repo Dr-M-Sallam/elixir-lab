@@ -113,6 +113,15 @@ table.rs{font-size:14px;min-width:100%}
 table.rs th{position:sticky;top:0;background:var(--pri2);color:var(--pri);font-size:12.5px;padding:8px 6px;text-align:left}
 table.rs th.sc{text-align:center;min-width:64px;max-width:100px;white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.2;vertical-align:bottom;overflow:visible;text-overflow:clip;z-index:3}
 table.rs td{padding:8px 6px}
+td.cell{-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.legend .lg.pen{border:0;font:inherit;font-weight:800;cursor:pointer;min-height:28px;padding:3px 9px;-webkit-tap-highlight-color:transparent}
+.legend .lg.pen.on{box-shadow:inset 0 0 0 2.5px var(--ink,#16232b)}
+td.cell.penhit{outline:2px solid var(--ink,#16232b);outline-offset:-2px}
+.vpk-bg{position:fixed;inset:0;z-index:60}
+.vpick{position:fixed;z-index:61;display:flex;gap:6px;padding:8px;background:var(--card,#fff);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22),0 0 0 1px var(--line);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vpick button{min-width:44px;height:44px;border:0;border-radius:10px;font:inherit;font-weight:800;font-size:17px;cursor:pointer;padding:0 8px}
+.vpick button.cur{box-shadow:inset 0 0 0 2px var(--ink,#16232b)}
+.vpick button.clr{font-size:13px;font-weight:700;background:#f6f7f6;color:var(--muted)}
 table.rs td.tn{cursor:pointer;min-width:140px}table.rs td.tn small{display:block;color:var(--muted);font-size:12px}
 table.rs tr.gh td{background:var(--bg);font-weight:700;font-size:12.5px;color:var(--muted);padding:6px}
 td.cell{text-align:center;font-weight:800;font-size:16px;cursor:pointer;border-left:1px solid var(--line);user-select:none}
@@ -1204,8 +1213,8 @@ function newSheet(){
 function cellCls(v){return v==="+++"||v==="++"||v==="+"?"cp":v==="–"?"cn":v==="±"?"cd":""}
 function sheet(id){const s=shById(id);if(!s)return results();setHeader("Results sheet",true);navOn("results");
  const groups=[];TSECS.forEach(g=>{const ts=s.tests.filter(t=>tById(t)&&tById(t).c===g.id);if(ts.length)groups.push([g,ts])});
- app.innerHTML=`<h2 class="title" id="ttl">${esc(s.title)}</h2><p class="aka akas">${s.date} · Tap a cell to change its result</p>${s.tests.length>liveT(s).length?`<p class="disc" style="margin:0 0 8px">${plural(s.tests.length-liveT(s).length,"test")} in this sheet ${s.tests.length-liveT(s).length>1?"are":"is"} no longer in the app content and ${s.tests.length-liveT(s).length>1?"are":"is"} hidden. Its results are kept.</p>`:""}
- <div class="legend lgd"><span><span class="lg cp">+ ++ +++</span> present</span><span><span class="lg cd">±</span> doubtful</span><span><span class="lg cn">–</span> absent</span><span><span class="lg ce">·</span> not recorded</span></div>
+ app.innerHTML=`<h2 class="title" id="ttl">${esc(s.title)}</h2><p class="aka akas" id="hint"></p>${s.tests.length>liveT(s).length?`<p class="disc" style="margin:0 0 8px">${plural(s.tests.length-liveT(s).length,"test")} in this sheet ${s.tests.length-liveT(s).length>1?"are":"is"} no longer in the app content and ${s.tests.length-liveT(s).length>1?"are":"is"} hidden. Its results are kept.</p>`:""}
+ <div class="legend lgd" id="pens"><span>${["+","++","+++"].map(v=>penB(v)).join(" ")} present</span><span>${penB("±")} doubtful</span><span>${penB("–")} absent</span><span>${penB("")} not recorded</span></div>
  <div class="tblwrap"><table class="rs"><thead><tr><th>Test</th>${s.samples.map(x=>`<th class="sc">${esc(x.n)}</th>`).join("")}</tr></thead><tbody>
  ${groups.map(([g,ts])=>`<tr class="gh"><td colspan="${s.samples.length+1}"><span class="ghs">${sico(g.ic)} ${esc(g.n.replace(" tests",""))}</span></td></tr>`+ts.map(t=>`<tr><td class="tn" data-go="t-${t}">${esc(tById(t).n.replace(/ \(.*\)$/,""))}<small>${esc(CL[t]||"")}</small></td>${s.samples.map(x=>{const v=s.v[t+"|"+x.id]||"";return `<td class="cell ${cellCls(v)}" data-k="${t}|${x.id}">${v}</td>`}).join("")}</tr>`).join("")).join("")}
  </tbody></table></div>
@@ -1217,13 +1226,37 @@ function sheet(id){const s=shById(id);if(!s)return results();setHeader("Results 
  <p class="disc">“Export as Excel” creates a real .xlsx file. “Copy table” pastes as a table into Excel / Google Sheets (and Word via Paste → Keep text, then Convert text to table). “Copy report” gives a readable summary for WhatsApp or a lab report.</p>`;
  const drawSum=()=>{$("#sum").innerHTML=s.samples.map(x=>{const r=summary(s,x);return `<div class="sumrow"><b>${esc(x.n)}</b><br>${r.cfl.length?`<span class="cx">Conflicting:</span> ${r.cfl.map(esc).join("; ")}<br>`:""}${r.pos.length?`<span class="cp">Present:</span> ${r.pos.map(esc).join(", ")}<br>`:""}${r.dbt.length?`<span class="cd">Doubtful:</span> ${r.dbt.map(esc).join(", ")}<br>`:""}${r.neg.length?`<span class="cn">Absent:</span> ${r.neg.map(esc).join(", ")}`:""}${!r.pos.length&&!r.dbt.length&&!r.neg.length&&!r.cfl.length?`<span class="muted">No results recorded yet.</span>`:""}</div>`}).join("")};
  drawSum();bind();
- app.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{const k=c.dataset.k,v=s.v[k]||"",nv=VALS[(VALS.indexOf(v)+1)%VALS.length];
-  if(nv)s.v[k]=nv;else delete s.v[k];c.textContent=nv;c.className="cell "+cellCls(nv);save();drawSum()});
+ /* Setting values: tap = cycle (or apply the active pen), hold ≈450 ms = picker. Data model unchanged. */
+ PEN=null;const setCell=(c,nv)=>{const k=c.dataset.k;if(nv)s.v[k]=nv;else delete s.v[k];c.textContent=nv;c.className="cell "+cellCls(nv);save();drawSum()};
+ const hint=()=>{$("#hint").textContent=`${s.date} · `+(PEN===null?"Tap to cycle · hold to choose":`Pen ${PEN||"clear"}: tap cells · tap it again to stop`);
+  app.querySelectorAll("#pens .pen").forEach(b=>{const on=PEN!==null&&b.dataset.v===PEN;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})};
+ hint();app.querySelectorAll("#pens .pen").forEach(b=>b.onclick=()=>{PEN=PEN===b.dataset.v?null:b.dataset.v;hint()});
+ let lp=null,held=false;const tbl=app.querySelector("table.rs"),endLp=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+ tbl.addEventListener("contextmenu",e=>{if(e.target.closest(".cell"))e.preventDefault()});
+ tbl.addEventListener("pointerdown",e=>{const c=e.target.closest(".cell");if(!c||e.button>0)return;endLp();held=false;
+  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;held=true;if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}valPicker(c,s.v[c.dataset.k]||"",nv=>setCell(c,nv))},450)}});
+ tbl.addEventListener("pointermove",e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)endLp()},{passive:true});
+ ["pointerup","pointercancel","pointerleave"].forEach(n=>tbl.addEventListener(n,endLp));
+ app.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{if(held){held=false;return}
+  if(PEN!==null){setCell(c,PEN);c.classList.add("penhit");setTimeout(()=>c.classList.remove("penhit"),180);return}
+  const v=s.v[c.dataset.k]||"";setCell(c,VALS[(VALS.indexOf(v)+1)%VALS.length])});
  $("#notes").oninput=e=>{s.notes=e.target.value;save()};
  $("#xlsx").onclick=()=>exportXlsx(s);$("#ctab").onclick=()=>copyText(sheetTSV(s));$("#crep").onclick=()=>copyText(sheetReport(s));
  $("#del").onclick=()=>confirmBox(`Delete “${s.title}”? This cannot be undone.`,()=>{store.sheets=store.sheets.filter(x=>x.id!==s.id);save();toast("Deleted");go("results")});
  $("#edit").onclick=()=>editSheet(s)}
 
+let PEN=null;
+function penB(v){return `<button type="button" class="lg pen ${v?cellCls(v):"ce"}" data-v="${v}" aria-pressed="false" aria-label="${v?"Pen "+v:"Pen clear"}">${v||"·"}</button>`}
+function valPicker(cell,cur,done){document.querySelectorAll(".vpk-bg,.vpick").forEach(x=>x.remove());
+ const bg=document.createElement("div"),pk=document.createElement("div");bg.className="vpk-bg";pk.className="vpick";pk.setAttribute("role","dialog");pk.setAttribute("aria-label","Choose result");
+ pk.innerHTML=["–","±","+","++","+++"].map(v=>`<button type="button" class="lg ${cellCls(v)}${v===cur?" cur":""}" data-v="${v}">${v}</button>`).join("")+`<button type="button" class="clr${cur?"":" cur"}" data-v="">Clear</button>`;
+ document.body.append(bg,pk);const r=cell.getBoundingClientRect(),w=pk.offsetWidth,ph=pk.offsetHeight,vw=innerWidth;
+ pk.style.left=Math.max(8,Math.min(vw-w-8,r.left+r.width/2-w/2))+"px";pk.style.top=(r.top-ph-8>64?r.top-ph-8:Math.min(innerHeight-ph-8,r.bottom+8))+"px";
+ /* ignore the click that the lifting finger produces */let armed=false;const arm=()=>armed=true;addEventListener("pointerup",()=>setTimeout(arm,250),{once:true});setTimeout(arm,1500);
+ const close=()=>{bg.remove();pk.remove();removeEventListener("scroll",close,true);removeEventListener("keydown",esc_)},esc_=e=>{if(e.key==="Escape")close()};
+ bg.addEventListener("contextmenu",e=>e.preventDefault());pk.addEventListener("contextmenu",e=>e.preventDefault());
+ bg.onclick=()=>{if(armed)close()};pk.onclick=e=>{const b=e.target.closest("button");if(!b||!armed)return;done(b.dataset.v);close()};
+ addEventListener("scroll",close,true);addEventListener("keydown",esc_)}
 /* Summary per sample. Every recorded result is represented: tests that share a class are never merged into one verdict.
    If they disagree (present / doubtful / absent) the class goes under "Conflicting" with each test's result. */
 function tShort(t){const n=tById(t).n,s=n.replace(/ \(.*\)$/,"").replace(/ test( for .*)?$/i,"").trim();return s||n}

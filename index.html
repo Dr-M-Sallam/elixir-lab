@@ -1058,7 +1058,7 @@ function more(){setHeader("More",false);navOn("more");
  const tr=$("#tipsrow");if(tr){tr.onclick=()=>TIP.show();$("#tipon").onchange=e=>{TIP.set({off:!e.target.checked});toast(e.target.checked?"A tip will show when the app opens":"Tips turned off")}}
  (async()=>{const s=$("#ophs"),b=$("#ophd"),bar=$("#ophb");if(!s)return;if(!("caches" in window)){s.textContent="Not available in this browser.";return}
   const upd=async()=>{const all=OPH.list().length,miss=(await OPH.missing()).length;if(!document.contains(s))return;
-   s.textContent=miss?`${all-miss} of ${all} photos saved for use without internet.`:`All ${all} photos are saved – they work without internet.`;b.hidden=!miss;if(OPH.busy&&miss)s.textContent+=" Downloading in the background…"};
+   s.textContent=miss?`${all-miss} of ${all} photos saved for offline use.`:`${plural(all,"photo")} saved – they work without internet.`;b.hidden=!miss;if(OPH.busy&&miss)s.textContent+=" Downloading in the background…"};
   await upd();
   b.onclick=async()=>{if(!navigator.onLine){toast("You're offline – connect and try again");return}b.hidden=true;bar.hidden=false;
    await OPH.run((n,t)=>{const i=bar.querySelector("i");if(i)i.style.width=Math.round(n/t*100)+"%";if(document.contains(s))s.textContent=`Downloading… ${n} of ${t}`});
@@ -1223,7 +1223,8 @@ function about(){setHeader("About",true);navOn("about");
  ${contentCard()}
  <p class="disc">App version: ${APP_BUILD}</p>
  ${/github\.io$/.test(location.hostname)?`<p class="disc"><a href="privacy.html" style="color:var(--pri)">Privacy policy</a></p>`:""}
- <p class="disc">Section icons: Microsoft Fluent Emoji 3D (MIT License, © Microsoft Corporation) and custom EliXiR Lab icons. Formulations and procedures follow standard pharmacognosy practical texts and pharmacopoeial practice; minor variations exist between references. Verify against your department's manual or the current pharmacopoeia before official/quantitative use. ${R.length} reagents · ${T.length} test procedures.</p>`}
+ <p class="disc">Section icons: Microsoft Fluent Emoji 3D (MIT License, © Microsoft Corporation) and custom EliXiR Lab icons. Formulations and procedures follow standard pharmacognosy practical texts and pharmacopoeial practice; minor variations exist between references. Verify against your department's manual or the current pharmacopoeia before official/quantitative use. ${R.length} reagents · ${T.length} test procedures.</p>
+ <p class="disc">Photos of toxic plants are from <bdi dir="rtl" lang="ar">«الموسوعة المصورة الكبرى»</bdi> by Dr. Ammar Sharqiya (rights not reserved).</p>`}
 
 /* ============ RESULTS SHEETS ============ */
 const CL={"t_lignin": "Lignin", "t_starch": "Starch", "t_cell": "Cellulose", "t_fat": "Fixed oil / fat", "t_muc": "Mucilage", "t_ox": "Ca oxalate / carbonate", "t_tanc": "Tannin cells", "t_aleu": "Aleurone (protein)", "t_alk": "Alkaloids", "t_vitali": "Tropane alkaloids", "t_murex": "Purine alkaloids", "t_thal": "Quinine", "t_vanurk": "Ergot alkaloids", "t_molisch": "Carbohydrates / glycosides", "t_fehling": "Reducing sugars", "t_bened": "Reducing sugars", "t_barf": "Monosaccharides", "t_selw": "Ketoses", "t_bial": "Pentoses", "t_iod": "Starch", "t_nonred": "Non-reducing sugars", "t_osaz": "Sugar identity", "t_keller": "Cardiac glycosides", "t_kedde": "Cardiac glycosides", "t_baljet": "Cardiac glycosides", "t_legal": "Cardiac glycosides", "t_born": "Free anthraquinones", "t_bornm": "Anthraquinone glycosides", "t_cyan": "Cyanogenic glycosides", "t_froth": "Saponins", "t_fecl3": "Phenolics / tannins", "t_gel": "Tannins", "t_lead": "Phenolics", "t_shin": "Flavonoids", "t_alk_fl": "Flavonoids", "t_alcl": "Flavonoids", "t_lb": "Steroids / triterpenes", "t_salk": "Sterols / triterpenes", "t_voil": "Volatile oil", "t_ninh": "Amino acids", "t_biur": "Proteins", "t_xan": "Proteins", "t_h2so4fl": "Flavonoids", "t_kohaq": "Anthraquinones", "t_haemo": "Saponins", "t_sapab": "Saponin type", "t_match": "Catechins / condensed tannins", "t_trim": "Iridoids", "t_iriacid": "Iridoids", "t_qfluor": "Quinine", "t_cuac": "Abietic acid (colophony)", "t_asa_h2so4": "Asafoetida", "t_umbel": "Umbelliferone (asafoetida)", "t_agar": "Agar", "t_aloe_borax": "Aloes (anthranol)", "t_aloe_br": "Aloin (aloes)", "t_aloe_hno3": "Variety of aloes", "t_cupraloin": "Curaçao aloes (isobarbaloin)", "t_benzoin": "Sumatra benzoin (cinnamic acid)", "t_grahe": "Cinchona bark", "t_liq": "Glycyrrhizin (liquorice)", "t_myrrh": "Myrrh", "t_nux": "Strychnine & brucine (nux vomica)", "t_mecon": "Meconic acid (opium)", "t_rhub": "Rhapontic rhubarb (adulterant)", "t_tragac": "Tragacanth (starch grains)", "t_acac_ox": "Gum arabic (oxidase)", "t_acac_pb": "Gum arabic", "t_mc_caff": "Caffeine", "t_mc_nic": "Nicotine", "t_mc_atr": "Atropine", "t_mc_pap": "Papaverine", "t_khellin": "Khellin (khella fruit)"};
@@ -1910,10 +1911,18 @@ function applyContent(wb){
  buildPresets(std);
  CONTENT.source="file";CONTENT.problems=[...new Set(P)]}
 function imgList(v){return String(v).split(/[,\n]/).map(x=>x.trim()).filter(Boolean)}
+/* photo files named in the content (and toxic-plants.js) that the server does not have – found by the photo download in More */
+function photoCheck(){if(!("caches" in window))return "";
+ if(!OPH.checked())return `<p class="aka" style="margin:10px 0 0">Photo files: not checked yet – open More and let the photos download once (online).</p>`;
+ const b=OPH.bad(),miss=OPH.raw().filter(u=>b.includes(u)).map(u=>{try{return decodeURIComponent(u.split("/").pop())}catch(e){return u.split("/").pop()}});
+ if(!miss.length)return `<p class="aka" style="margin:10px 0 0">Photo files: every photo named in the content is in images/.</p>`;
+ const G=[["Toxic plants",f=>f.startsWith("tx_")],["Tests",f=>/^[tp]_/.test(f)],["Atlas",f=>!f.startsWith("tx_")&&!/^[tp]_/.test(f)]];
+ return `<details style="margin-top:10px"><summary style="cursor:pointer"><b>${plural(miss.length,"photo file")}</b> named in the content ${miss.length===1?"is":"are"} not in images/ yet</summary>
+ ${G.map(([n,f])=>{const l=miss.filter(f);return l.length?`<p class="aka" style="margin:8px 0 0;overflow-wrap:anywhere"><b>${n} (${l.length}):</b> ${esc(l.join(", "))}</p>`:""}).join("")}</details>`}
 function contentCard(){const p=CONTENT.problems;
  return `<div class="card ${p.length?"safety":""}"><h3>${p.length?ico("warn")+" ":""}Content check</h3>
  Content source: <b>${CONTENT.source==="file"?CONTENT.file:"built into the app"}</b> · ${R.length} reagents · ${T.length} tests · ${A.length} atlas entries.
- ${p.length?`<ul class="pc">${p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="res pos" style="margin-top:8px">${ico("check")} No problems found.</div>`}</div>`}
+ ${p.length?`<ul class="pc">${p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="res pos" style="margin-top:8px">${ico("check")} No problems found.</div>`}${photoCheck()}</div>`}
 
 /* ============ ROUTER (hash) ============ */
 /* ===== LEAF DESCRIPTION (Results ▸ Leaf description). Terms live in leaf-terms.js ===== */
@@ -2191,15 +2200,23 @@ function welcome(){let done=false;try{done=localStorage.getItem("elx-welcome")==
 
 /* ===== Offline photos: every photo named in the content is saved once, then works without internet ===== */
 const OPH={C:"elixir-img",busy:false,
- bad(){try{const o=JSON.parse(localStorage.getItem("elx-ph404")||"{}");return o.v===APP_VERSION?o.l:[]}catch(e){return []}},
- markBad(u){const l=this.bad();if(!l.includes(u))l.push(u);try{localStorage.setItem("elx-ph404",JSON.stringify({v:APP_VERSION,l}))}catch(e){}},
- list(){const s=new Set(),walk=o=>{if(!o)return;if(typeof o==="string"){(o.match(/[\w.-]+\.(?:jpe?g|png|webp)/gi)||[]).forEach(f=>s.add(f));return}if(Array.isArray(o))o.forEach(walk);else if(typeof o==="object")Object.values(o).forEach(walk)};
-  try{[R,T,A].forEach(walk)}catch(e){}const b=this.bad();return [...s].map(f=>imgSrc(f)).filter(u=>!b.includes(u))},
+ st(){try{const o=JSON.parse(localStorage.getItem("elx-ph404")||"{}");if(o.v===APP_VERSION&&Array.isArray(o.l))return o}catch(e){}return {v:APP_VERSION,l:[]}},
+ save(o){try{localStorage.setItem("elx-ph404",JSON.stringify(o))}catch(e){}},
+ bad(){return this.st().l},
+ markBad(u){const o=this.st();if(!o.l.includes(u)){o.l.push(u);this.save(o)}},
+ checked(){return !!this.st().done},
+ raw(){const s=new Set(),walk=o=>{if(!o)return;if(typeof o==="string"){(o.match(/[\w.-]+\.(?:jpe?g|png|webp)/gi)||[]).forEach(f=>s.add(f));return}if(Array.isArray(o))o.forEach(walk);else if(typeof o==="object")Object.values(o).forEach(walk)};
+  try{[R,T,A].forEach(walk)}catch(e){}
+  try{(window.TOXPLANTS||[]).forEach(p=>{const O=p.photos||{};[p.img,...["leaf","flower","fruit"].map(k=>O[k]||`${p.id}-${k}.jpg`),...Object.values(O)].forEach(walk)})}catch(e){}
+  return [...s].map(f=>imgSrc(f))},
+ list(){const b=this.bad();return this.raw().filter(u=>!b.includes(u))},
+ skipped(){const b=this.bad();return this.raw().filter(u=>b.includes(u)).length},
  async missing(){if(!("caches" in window))return [];const c=await caches.open(this.C),out=[];for(const u of this.list())if(!await c.match(u,{ignoreSearch:true}))out.push(u);return out},
  async run(onp){if(this.busy||!("caches" in window)||!navigator.onLine)return;this.busy=true;try{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   const c=await caches.open(this.C),todo=await this.missing(),tot=todo.length;let n=0;
   const one=async u=>{try{const r=await fetch(u,{cache:"no-cache"});if(r.ok)await c.put(u,r);else if(r.status===404)this.markBad(u)}catch(e){}n++;onp&&onp(n,tot)};
-  const q=todo.slice();await Promise.all([0,1,2].map(async()=>{while(q.length&&navigator.onLine)await one(q.shift())}))}finally{this.busy=false}},
+  const q=todo.slice();await Promise.all([0,1,2].map(async()=>{while(q.length&&navigator.onLine)await one(q.shift())}));
+  if(navigator.onLine&&n>=tot){const o=this.st();o.done=1;this.save(o)}}finally{this.busy=false}},
  auto(){const cn=navigator.connection;if(cn&&(cn.saveData||/2g/.test(cn.effectiveType||"")))return;setTimeout(()=>this.run(),6000)}};
 addEventListener("online",()=>OPH.auto());
 function route(){document.body.classList.remove("trainer");const h=location.hash.slice(1);window.scrollTo(0,0);GC.page(h);

@@ -49,15 +49,23 @@ window.TOXPLANTS=[
  similar:["tx_datura","tx_henbane"],
  src:"GlobinMed · GBIF",img:"tx_jessamine.jpg"},
 
-{id:"tx_datura",ord:7,en:"Datura",ar:"الداتورة (جوز ماثل)",lat:"Datura stramonium (also D. innoxia and D. metel)",fam:"Solanaceae",
+{id:"tx_datura",ord:7,en:"Datura",ar:"الداتورة (جوز ماثل)",lat:"Datura stramonium (also D. metel)",fam:"Solanaceae",
  where:"Waste ground, road edges, fields and the borders of farmland",
  part:"Seeds, leaves and flowers",
  toxp:"Tropane alkaloids: atropine/hyoscyamine and scopolamine",
  sym:"Dry mouth, dilated pupils, flushed skin, fast heart rate, agitation and hallucinations, sometimes coma",
- atlas:"m_stramonium",similar:["tx_henbane","tx_jessamine","tx_tree_tobacco"],
+ atlas:"m_stramonium",similar:["tx_datura_innoxia","tx_henbane","tx_jessamine"],
  src:"California Poison Control · GBIF",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_datura.jpg"},
 
-{id:"tx_henbane",ord:8,en:"Egyptian henbane",ar:"السكران المصري (البنج المصري)",lat:"Hyoscyamus muticus",fam:"Solanaceae",
+{id:"tx_datura_innoxia",ord:8,en:"Downy thorn-apple",ar:"داتورة إنوكسيا",lat:"Datura innoxia Mill. – D. inoxia",fam:"Solanaceae",
+ where:"Naturalized in Egypt; grows wild on sandy soils with low salinity",
+ part:"All parts",partNote:"The seeds are the most toxic; drying or boiling does not destroy the toxins",
+ toxp:"Tropane alkaloids: hyoscyamine (atropine) and scopolamine (hyoscine)",
+ sym:"Dry mouth and skin, dilated pupils, blurred vision, fast heartbeat and urinary retention; larger doses cause fever, confusion, hallucinations, amnesia and convulsions, sometimes coma and death",
+ similar:["tx_datura","tx_henbane","tx_tree_tobacco"],gbif:false,
+ src:"Sharma et al., Antioxidants 2021 · Euro+Med Plantbase, after Boulos, Flora of Egypt checklist 2009",img:"tx_datura_innoxia.jpg"},
+
+{id:"tx_henbane",ord:9,en:"Egyptian henbane",ar:"السكران المصري (البنج المصري)",lat:"Hyoscyamus muticus",fam:"Solanaceae",
  where:"Egyptian deserts: Sinai, Aswan, the New Valley and the coast",
  part:"Leaves and seeds",
  toxp:"Tropane alkaloids (hyoscyamine and scopolamine) in high amounts",
@@ -65,7 +73,7 @@ window.TOXPLANTS=[
  atlas:"m_hyoscyamus",similar:["tx_datura","tx_tree_tobacco"],
  src:"Cureus 2025 · GBIF (295 records)",img:"tx_henbane.jpg"},
 
-{id:"tx_apple_sodom",ord:9,en:"Apple of Sodom",ar:"العشار (الأشخر)",lat:"Calotropis procera",fam:"Apocynaceae",
+{id:"tx_apple_sodom",ord:10,en:"Apple of Sodom",ar:"العشار (الأشخر)",lat:"Calotropis procera",fam:"Apocynaceae",
  where:"Common in Cairo streets, road edges, desert plains and South Sinai",
  part:"All parts",partNote:"The milky sap is the most dangerous",
  toxp:"Calotropin, calactin and uscharidin (cardiac glycosides) in the milky latex",
@@ -73,7 +81,7 @@ window.TOXPLANTS=[
  similar:["tx_oleander","tx_sun_spurge","tx_yellow_oleander"],
  src:"IVIS · GBIF (421 records)",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_apple_sodom.jpg"},
 
-{id:"tx_nightshade",ord:10,en:"Black nightshade",ar:"عنب الديب (عنب الذئب)",lat:"Solanum nigrum",fam:"Solanaceae",
+{id:"tx_nightshade",ord:11,en:"Black nightshade",ar:"عنب الديب (عنب الذئب)",lat:"Solanum nigrum",fam:"Solanaceae",
  where:"A common weed in fields, gardens and farmland in the Delta and the Nile valley",
  part:"Leaves and unripe green fruit",partNote:"Ripe black berries are eaten",
  toxp:"Solanine (a glycoalkaloid)",
@@ -81,7 +89,7 @@ window.TOXPLANTS=[
  similar:["tx_lantana"],
  src:"IPCS/INChem PIM 501 · GBIF (124 records)",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_nightshade.jpg"},
 
-{id:"tx_sun_spurge",ord:11,en:"Sun spurge",ar:"الفربيون الشمسي (الجيجان)",lat:"Euphorbia helioscopia",fam:"Euphorbiaceae",
+{id:"tx_sun_spurge",ord:12,en:"Sun spurge",ar:"الفربيون الشمسي (الجيجان)",lat:"Euphorbia helioscopia",fam:"Euphorbiaceae",
  where:"A common weed in fields, orchards and home gardens in the Delta and the valley",
  part:"The milky sap",
  toxp:"Diterpene esters (12-deoxyphorbol) in the milky latex",
@@ -89,7 +97,7 @@ window.TOXPLANTS=[
  similar:["tx_apple_sodom","tx_dumb_cane"],
  src:"PubMed 7389328 · GBIF",img:"tx_sun_spurge.jpg"},
 
-{id:"tx_tree_tobacco",ord:12,en:"Tree tobacco",ar:"التبغ الشجري (تبغ أزرق)",lat:"Nicotiana glauca",fam:"Solanaceae",
+{id:"tx_tree_tobacco",ord:13,en:"Tree tobacco",ar:"التبغ الشجري (تبغ أزرق)",lat:"Nicotiana glauca",fam:"Solanaceae",
  where:"Road edges, waste ground, oases, Sinai and the coast",
  part:"Leaves",
  toxp:"Anabasine, a nicotine-like alkaloid that is more potent in humans",
@@ -97,7 +105,7 @@ window.TOXPLANTS=[
  similar:["tx_henbane","tx_datura","tx_jessamine"],
  src:"PMC 2013 · Egypt. J. Exp. Biol. 2014 · GBIF",img:"tx_tree_tobacco.jpg"},
 
-{id:"tx_castor",ord:13,en:"Castor seed",ar:"الخروع",lat:"Ricinus communis",fam:"Euphorbiaceae",
+{id:"tx_castor",ord:14,en:"Castor seed",ar:"الخروع",lat:"Ricinus communis",fam:"Euphorbiaceae",
  where:"Road edges and waste ground; planted as an ornamental hedge; castor oil comes from its seeds",
  part:"Seeds",partNote:"Pressed oil is not toxic",
  toxp:"Ricin, a protein in the seeds",
@@ -105,7 +113,7 @@ window.TOXPLANTS=[
  atlas:"m_castorseed",similar:["tx_apple_sodom","tx_sun_spurge"],
  src:"IPCS/INChem PIM 471 · GBIF",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_castor.jpg"},
 
-{id:"tx_hemlock",ord:14,en:"Hemlock",ar:"الشوكران",lat:"Conium maculatum",fam:"Apiaceae",
+{id:"tx_hemlock",ord:15,en:"Hemlock",ar:"الشوكران",lat:"Conium maculatum",fam:"Apiaceae",
  where:"Not common in Egypt: recorded only as a casual alien weed (Alexandria). Elsewhere it grows on waste ground and ditch banks",
  part:"All parts",partNote:"The root and the seeds (fruits) are the most toxic",
  toxp:"Piperidine alkaloids: coniine (the main one), N-methylconiine, conhydrine, γ-coniceine and pseudoconhydrine",
@@ -113,4 +121,4 @@ window.TOXPLANTS=[
  similar:[],gbif:false,
  src:"IPCS/INChem PIM 144 · Alexandria flora checklist, after Boulos, Flora of Egypt",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_hemlock.jpg"}
 ];
-window.TOXMETA={title:"Toxic plants",sub:"Toxic plants common in Egypt · 14 plants · For identification only, not a treatment guide",reviewed:"Last reviewed December 2026"};
+window.TOXMETA={title:"Toxic plants",sub:"Toxic plants common in Egypt · 15 plants · For identification only, not a treatment guide",reviewed:"Last reviewed December 2026"};

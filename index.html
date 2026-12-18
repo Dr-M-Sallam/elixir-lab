@@ -942,7 +942,22 @@ function navOn(k){if(["tools","saved","about","more","backup"].includes(k))k="mo
 function itemR(r){return `<div class="item" data-go="r-${r.id}"><b>${esc(r.n)}</b><span>${esc(r.u)}</span></div>`}
 function itemT(t){return `<div class="item test" data-go="t-${t.id}"><b>${esc(t.n)}</b><span>${esc(t.aim)}</span></div>`}
 function wrap(h){return h?`<div class="list">${h}</div>`:`<div class="empty">Nothing found.</div>`}
-function bind(){app.querySelectorAll("[data-go]").forEach(e=>e.onclick=()=>go(e.dataset.go))}
+/* ===== "NEW" badge, automatic =====
+   A section is NEW for NEWDAYS days from the day this phone first sees it (a new group/section in the spreadsheet, or a
+   new screen added in code), or from its date in NEWREL. The first time this runs on a phone, everything already there
+   counts as old, so only real additions get the badge. To flag a code-added section on every phone, put its key in NEWREL. */
+const NEWDAYS=30,NEWREL={tox:"2026-12-17"};
+const NEWB={k:"elx-seen",m:null,
+ keys(){return [...SECTIONS.map(s=>"s-"+s.id),...TSECS.map(s=>"ts-"+s.id),...AGRPS.map(g=>"ag-"+g.id),...ASECS.map(s=>"as-"+s.id),"tools","saved","tips","backup","families","tox","about"]},
+ sync(){const now=Date.now();if(!this.m){try{this.m=JSON.parse(localStorage.getItem(this.k)||"null")}catch(e){}}
+  if(!this.m||typeof this.m!=="object")this.m={_t0:now};let ch=false;
+  try{this.keys().forEach(k=>{if(this.m[k]==null){this.m[k]=now;ch=true}})}catch(e){}
+  if(ch)try{localStorage.setItem(this.k,JSON.stringify(this.m))}catch(e){}},
+ is(k){const m=this.m||{},rel=NEWREL[k]?Date.parse(NEWREL[k]):0;let s=m[k]||0;if(s&&m._t0&&s-m._t0<864e5)s=0;
+  s=Math.max(s,rel);return s>0&&Date.now()-s<NEWDAYS*864e5},
+ mark(root){this.sync();root.querySelectorAll(".tile[data-go],.mrow[data-go],#tipsrow").forEach(e=>{const k=e.id==="tipsrow"?"tips":e.dataset.go,b=e.querySelector("b");
+  if(b&&!b.querySelector(".newb")&&this.is(k))b.insertAdjacentHTML("beforeend",'<span class="newb in">NEW</span>')})}};
+function bind(){app.querySelectorAll("[data-go]").forEach(e=>e.onclick=()=>go(e.dataset.go));try{NEWB.mark(app)}catch(e){}}
 
 function card(go,icn,count,name,desc){return `<div class="tile" data-go="${go}"><div class="trow"><span class="ic">${icn}</span><span class="cnt">${count}</span></div><b>${esc(name)}</b>${desc?`<small>${esc(desc)}</small>`:""}</div>`}
 const plural=(n,w)=>n+" "+(n===1?w:(w==="entry"?"entries":w+"s"));
@@ -1033,9 +1048,9 @@ function more(){setHeader("More",false);navOn("more");
  app.innerHTML=`<h2 class="ptitle">More</h2><p class="psub">Calculators, saved items and app info.</p>
  <div class="mlist">${row("tools","calc","Calculators","Ash, extractive, moisture, swelling, foaming, stomatal index…")}
  ${row("saved","star","Saved",plural(store.fav.length,"saved item"))}
- <div class="mrow" id="tipsrow"><span class="sic">${ico("bulb")}</span><div><b>Lab tips<span class="newb in">NEW</span></b><small>Tap to read a tip · ${TIPS.length} tips</small></div><label class="tipsw" onclick="event.stopPropagation()"><input type="checkbox" id="tipon"${TIP.get().off?"":" checked"}><i></i></label></div>
+ <div class="mrow" id="tipsrow"><span class="sic">${ico("bulb")}</span><div><b>Lab tips</b><small>Tap to read a tip · ${TIPS.length} tips</small></div><label class="tipsw" onclick="event.stopPropagation()"><input type="checkbox" id="tipon"${TIP.get().off?"":" checked"}><i></i></label></div>
  <div class="mrow" id="gcrow"><span class="sic">${ico("chart")}</span><div><b>Anonymous usage counts</b><small id="gcst">${GC.off?"Off – nothing is sent":"On – page counts only, no personal data"}</small></div><label class="tipsw" onclick="event.stopPropagation()"><input type="checkbox" id="gcon"${GC.off?"":" checked"} aria-label="Anonymous usage counts"><i></i></label></div>
- <div class="mrow" data-go="backup"><span class="sic">${ico("download")}</span><div><b>Backup & restore<span class="newb in">NEW</span></b><small>Safe on another phone</small></div><span class="chev">${ico("chev")}</span></div>
+ <div class="mrow" data-go="backup"><span class="sic">${ico("download")}</span><div><b>Backup & restore</b><small>Safe on another phone</small></div><span class="chev">${ico("chev")}</span></div>
  ${row("about","info","About & content check","Version, credits and spreadsheet check")}</div>
  <div class="card ophc" id="ophc"><h3>${ico("image")} Offline photos</h3><p id="ophs" class="aka" style="margin:0 0 8px">Checking…</p><div class="ldbar" id="ophb" hidden><i style="width:0%"></i></div><button class="btn wide" id="ophd" hidden>Download all photos</button></div>
  <div class="appver">EliXiR Lab v${esc(APP_VERSION)}<br><span class="dev">Developed by Dr. Mahmoud Sallam</span><br><button id="vchk">Check for updates</button></div>
@@ -1386,7 +1401,7 @@ function itemA(a){if(((asec(a.s)||{}).g)==="morph"){const cr=(a.cmp||[]).filter(
 const agrp=id=>AGRPS.find(g=>g.id===id);
 function atlasHome(){setHeader("Atlas",false);navOn("atlas");
  const row=g=>{const ss=ASECS.filter(s=>s.g===g.id),n=A.filter(a=>ss.some(s=>s.id===a.s)).length;
-  return `<div class="mrow" data-go="ag-${g.id}"><span class="sic">${sico(g.ic,"atlas")}</span><div><b>${esc(g.n)}${g.id==="morph"?' <span class="newb in">NEW</span>':""}</b><small>${esc(g.d)} · ${plural(n,g.id==="morph"?"term":"entry")}</small></div><span class="chev">${ico("chev")}</span></div>`};
+  return `<div class="mrow" data-go="ag-${g.id}"><span class="sic">${sico(g.ic,"atlas")}</span><div><b>${esc(g.n)}</b><small>${esc(g.d)} · ${plural(n,g.id==="morph"?"term":"entry")}</small></div><span class="chev">${ico("chev")}</span></div>`};
  const orphan=ASECS.filter(s=>!AGRPS.some(g=>g.id===s.g));
  app.innerHTML=`${searchBar("Search the atlas…")}
  <h2 class="ptitle">Atlas</h2><p class="psub">Plants, microscopy, terms and lab instruments.</p>

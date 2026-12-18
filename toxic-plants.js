@@ -7,7 +7,7 @@ window.TOXPLANTS=[
  toxp:"Cardiac glycosides: oleandrin (the main one), nerin, digitoxigenin, rosagenin",
  sym:"Vomiting, diarrhoea and abdominal pain first, then a slow, irregular heartbeat that can be fatal",
  similar:["tx_yellow_oleander","tx_apple_sodom","tx_lantana"],
- src:"IPCS/INChem PIM 366 · GBIF",img:"tx_oleander.jpg"},
+ src:"IPCS/INChem PIM 366 · GBIF",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_oleander.jpg"},
 
 {id:"tx_yellow_oleander",ord:2,en:"Yellow oleander",ar:"الدفلة الصفراء (التيفيا)",lat:"Cascabela thevetia (L.) Lippold – Thevetia peruviana",fam:"Apocynaceae",
  where:"Gardens, clubs, pavements and green spaces; recorded across most Egyptian towns and villages",
@@ -55,7 +55,7 @@ window.TOXPLANTS=[
  toxp:"Tropane alkaloids: atropine/hyoscyamine and scopolamine",
  sym:"Dry mouth, dilated pupils, flushed skin, fast heart rate, agitation and hallucinations, sometimes coma",
  atlas:"m_stramonium",similar:["tx_henbane","tx_jessamine","tx_tree_tobacco"],
- src:"California Poison Control · GBIF",img:"tx_datura.jpg"},
+ src:"California Poison Control · GBIF",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_datura.jpg"},
 
 {id:"tx_henbane",ord:8,en:"Egyptian henbane",ar:"السكران المصري (البنج المصري)",lat:"Hyoscyamus muticus",fam:"Solanaceae",
  where:"Egyptian deserts: Sinai, Aswan, the New Valley and the coast",
@@ -71,7 +71,7 @@ window.TOXPLANTS=[
  toxp:"Calotropin, calactin and uscharidin (cardiac glycosides) in the milky latex",
  sym:"The sap burns the skin and inflames the cornea, which can lose the sight; eating causes burning of the mouth, vomiting, diarrhoea and heart-rhythm disturbance",
  similar:["tx_oleander","tx_sun_spurge","tx_yellow_oleander"],
- src:"IVIS · GBIF (421 records)",img:"tx_apple_sodom.jpg"},
+ src:"IVIS · GBIF (421 records)",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_apple_sodom.jpg"},
 
 {id:"tx_nightshade",ord:10,en:"Black nightshade",ar:"عنب الديب (عنب الذئب)",lat:"Solanum nigrum",fam:"Solanaceae",
  where:"A common weed in fields, gardens and farmland in the Delta and the Nile valley",
@@ -79,7 +79,7 @@ window.TOXPLANTS=[
  toxp:"Solanine (a glycoalkaloid)",
  sym:"Abdominal pain, vomiting, diarrhoea and drowsiness; nerve symptoms with larger amounts",
  similar:["tx_lantana"],
- src:"IPCS/INChem PIM 501 · GBIF (124 records)",img:"tx_nightshade.jpg"},
+ src:"IPCS/INChem PIM 501 · GBIF (124 records)",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_nightshade.jpg"},
 
 {id:"tx_sun_spurge",ord:11,en:"Sun spurge",ar:"الفربيون الشمسي (الجيجان)",lat:"Euphorbia helioscopia",fam:"Euphorbiaceae",
  where:"A common weed in fields, orchards and home gardens in the Delta and the valley",
@@ -103,6 +103,14 @@ window.TOXPLANTS=[
  toxp:"Ricin, a protein in the seeds",
  sym:"Burning in the mouth and throat, then after 3–6 hours vomiting, severe abdominal pain and diarrhoea that may be bloody, with dehydration and possible liver or kidney failure",
  atlas:"m_castorseed",similar:["tx_apple_sodom","tx_sun_spurge"],
- src:"IPCS/INChem PIM 471 · GBIF",img:"tx_castor.jpg"}
+ src:"IPCS/INChem PIM 471 · GBIF",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_castor.jpg"},
+
+{id:"tx_hemlock",ord:14,en:"Hemlock",ar:"الشوكران",lat:"Conium maculatum",fam:"Apiaceae",
+ where:"Not common in Egypt: recorded only as a casual alien weed (Alexandria). Elsewhere it grows on waste ground and ditch banks",
+ part:"All parts",partNote:"The root and the seeds (fruits) are the most toxic",
+ toxp:"Piperidine alkaloids: coniine (the main one), N-methylconiine, conhydrine, γ-coniceine and pseudoconhydrine",
+ sym:"Rapid burning of the mouth, salivation, nausea and vomiting; then drowsiness, weakness and an ascending paralysis; death from paralysis of the breathing muscles, possibly within 3 hours without treatment",
+ similar:[],gbif:false,
+ src:"IPCS/INChem PIM 144 · Alexandria flora checklist, after Boulos, Flora of Egypt",credit:"د. عمار شرقية – الموسوعة المصورة الكبرى: النباتات الطبية والنباتات السامة والمسرطنة",img:"tx_hemlock.jpg"}
 ];
-window.TOXMETA={title:"Toxic plants",sub:"Toxic plants common in Egypt · 13 plants · For identification only, not a treatment guide",reviewed:"Last reviewed December 2026"};
+window.TOXMETA={title:"Toxic plants",sub:"Toxic plants common in Egypt · 14 plants · For identification only, not a treatment guide",reviewed:"Last reviewed December 2026"};

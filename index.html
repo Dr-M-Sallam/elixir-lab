@@ -459,6 +459,7 @@ h2.title i.toxb{font-size:12px;padding:2px 8px 2px 6px}
 #ahead.txname .famchip{margin-top:12px}
 #ahead.txname .alat{margin-bottom:8px}
 #txq{margin-bottom:10px}
+.txcr{display:block;text-align:right;margin:1px 0 3px}
 .txhd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.txhd small{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .sic.txs{background:var(--warnbg);color:#b03a2e}.sic.txs svg{width:22px;height:22px}
 .txph .phfb small,.txhero .phfb small,.txorg .phfb small{font-size:12px}
@@ -1417,7 +1418,7 @@ function toxItem(id){const p=txById(id);if(!p)return toxHome();setHeader((window
  const at=p.atlas?aById(p.atlas):null,O=p.photos||{},org=k=>O[k]||`${p.id}-${k}.jpg`;
  const sim=(p.similar||[]).map(txById).filter(Boolean);
  const srcs=String(p.src||"").split(" · ").map(s=>s.trim()).filter(Boolean);let g=false;
- const src=srcs.map(s=>{const m=s.match(/^GBIF\b(.*)$/);if(!m)return s;g=true;return "GBIF, species records in Egypt"+m[1]});if(!g)src.push("GBIF, species records in Egypt");
+ const src=srcs.map(s=>{const m=s.match(/^GBIF\b(.*)$/);if(!m)return s;g=true;return "GBIF, species records in Egypt"+m[1]});if(!g&&p.gbif!==false)src.push("GBIF, species records in Egypt");
  app.innerHTML=`${ph(p.img,"txhero",p.en,toxB({tox:"P"}))}
  <div id="ahead" class="card ahead txname"><h2 class="title">${esc(p.en)}</h2><p class="txar" dir="rtl" lang="ar">${esc(p.ar)}</p>${lat}${fam}</div>
  <div class="facts txfacts" lang="en"><div class="fact"><small>Where it grows in Egypt</small><b>${esc(p.where)}</b></div><div class="fact"><small>Poisonous part</small><b>${esc(p.part)}</b>${p.partNote?`<span class="sub">${esc(p.partNote)}</span>`:""}</div></div>
@@ -1427,7 +1428,7 @@ function toxItem(id){const p=txById(id);if(!p)return toxHome();setHeader((window
  ${at?`<div class="mrow" data-go="a-${esc(p.atlas)}" style="margin-bottom:12px"><span class="sic">${ico("leaf")}</span><div><b>Open its page in the Atlas</b><small>${esc(at.n)} · Atlas</small></div><span class="chev">${ico("chev")}</span></div>`:""}
  <div class="card"><h3 class="ph3">Additional photos</h3><div class="txorg">${[["leaf","Leaf"],["flower","Flower"],["fruit","Fruit"]].map(([k,t])=>`<figure>${ph(org(k),"",p.en+" – "+t.toLowerCase())}<figcaption>${t}</figcaption></figure>`).join("")}</div></div>
  ${sim.length?`<div class="card"><div class="txhd"><h3 class="ph3">Similar-looking toxic plants</h3><small>How to tell them apart</small></div>${sim.map(s=>`<div class="txsim" data-go="tox-${s.id}"><div><b>${esc(s.en)}</b><small>${esc(s.lat)}</small></div><span class="chev">${ico("chev")}</span></div>`).join("")}</div>`:""}
- <p class="txsrc">Source: ${esc(src.join(" · "))}<br>${esc((window.TOXMETA||{}).reviewed||"")}</p>`;
+ <p class="txsrc">Source: ${esc(src.join(" · "))}<br>${p.credit?`Photos:<bdi class="txcr" dir="rtl" lang="ar">${esc(p.credit)}</bdi>`:""}${esc((window.TOXMETA||{}).reviewed||"")}</p>`;
  bind();txLoad();txZoom();zoomable();slimHead(p.en,p.fam||"")}
 function famList(){const m={};A.forEach(a=>{if(a.fam)m[a.fam]=(m[a.fam]||0)+1});return Object.keys(m).sort().map(f=>[f,m[f]])}
 function families(){setHeader("Plant families",true);navOn("atlas");

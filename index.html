@@ -1612,7 +1612,11 @@ function mDraw2(o){let b="";
   if(k==="cyme"){b=mL("M0,58 L0,0")+mL("M0,14 L-26,-14",1.4)+mL("M0,14 L26,-14",1.4)+mL("M-26,-6 L-44,-30",1.2)+mL("M-26,-6 L-10,-36",1.2)+mL("M26,-6 L44,-30",1.2)+mL("M26,-6 L10,-36",1.2)+mC(0,-8,8)+mC(-26,-20,6)+mC(26,-20,6)+mC(-46,-36,4)+mC(-8,-42,4)+mC(46,-36,4)+mC(8,-42,4)}
   return mSvg(b,VB)}
  if(o.sym){if(o.sym==="actino"){for(let k=0;k<5;k++)b+=mE(0,-22,10,20,MP,MPS,k*72).replace(`rotate(${k*72} 0 -22)`,`rotate(${k*72} 0 0)`);b+=mC(0,0,7,MY);for(let k=0;k<5;k++){const a=(k*72)*Math.PI/180;b+=mL(`M${(Math.sin(a)*52).toFixed(1)},${(-Math.cos(a)*52).toFixed(1)} L${(-Math.sin(a)*52).toFixed(1)},${(Math.cos(a)*52).toFixed(1)}`,1,"#f0b938","3 3")}}
-  else{b=mE(-11,-24,10,16,MP,MPS,-15)+mE(11,-24,10,16,MP,MPS,15)+mE(-26,12,11,14,MP,MPS,-40)+mE(26,12,11,14,MP,MPS,40)+mE(0,26,12,16,MP,MPS)+mC(0,0,8,MY)+mL("M0,-56 L0,56",1.2,"#f0b938","3 3")}
+  else{/* zygomorphic: 2 upper petals, 2 lateral, 1 lower – petals radiate from the centre like the actinomorphic drawing; one plane of symmetry */
+   const pe=(rx,ry,cy,a)=>mE(0,cy,rx,ry,MP,MPS,a).replace(`rotate(${a} 0 ${cy})`,`rotate(${a} 0 0)`);
+   /* upper lip: one petal made of two fused lobes – outline layer (double width) under a fill-only layer, so only the outer edge shows */
+   const ul=(f,s,w)=>[-30,30].map(a=>`<ellipse cx="0" cy="-24" rx="11" ry="22" fill="${f}" stroke="${s}" stroke-width="${w}" transform="rotate(${a} 0 0)"/>`).join("");
+   b=pe(8,18,-20,-102)+pe(8,18,-20,102)+pe(12,23,-25,180)+ul(MPS,MPS,2.8)+ul(MP,"none",0)+mC(0,0,7,MY)+mL("M0,-54 L0,54",1,"#f0b938","3 3")}
   return mSvg(b,VB)}
  if(o.cor){const k=o.cor,ov=mE(0,50,7,6);
   if(k==="tubular")b=mP("M-7,44 L-7,-20 L-11,-34 L-4,-27 L0,-36 L4,-27 L11,-34 L7,-20 L7,44 Z",MY)+ov;

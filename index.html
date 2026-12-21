@@ -1856,7 +1856,45 @@ const CALCS=[
    return {r:`RDBE = <b>${fr(R)}</b><span class="rnote">${nr}</span>`,
     s:[`C = ${C}, H = ${H}, N = ${N}, X (F + Cl + Br + I) = ${X}`,`RDBE = ${C} − (${H} + ${X})/2 + ${N}/2 + 1 = ${fr(R)}`,...(Number.isInteger(R)?[]:["Half-integer value: an odd-electron species (radical) or an ion formula."]),...(ns?[ns]:[])]}},
   fm:"RDBE = C − (H + X)/2 + N/2 + 1   (X = F + Cl + Br + I; O, S and P are ignored)",
-  nt:"Each ring or double bond counts 1; a triple bond counts 2 (benzene = 4). Enter the neutral molecule, not the ion. Elements other than C, H, N, O, S, P and the halogens are not counted, so the value is not valid for formulas with Si, B or metals. The nitrogen rule applies to neutral, even-electron molecules of these elements; the nominal mass here is the sum of integer mass numbers (C 12, H 1, N 14, O 16 …), not the rounded monoisotopic mass."}
+  nt:"Each ring or double bond counts 1; a triple bond counts 2 (benzene = 4). Enter the neutral molecule, not the ion. Elements other than C, H, N, O, S, P and the halogens are not counted, so the value is not valid for formulas with Si, B or metals. The nitrogen rule applies to neutral, even-electron molecules of these elements; the nominal mass here is the sum of integer mass numbers (C 12, H 1, N 14, O 16 …), not the rounded monoisotopic mass."},
+ {id:"yieldx",ic:"c_extr",sn:"Extract yield",sd:"Extract from dried drug",g:"Quality control",n:"Extract yield (%)",d:"Percentage of the dried drug recovered as extract.",
+ f:[["wd","Weight of dried drug (g)"],["we","Weight of dried extract (g)"]],
+ c:v=>{if(v.wd<=0)return "Enter the weight of the dried drug.";if(v.we<0)return "Weight of extract cannot be negative.";if(v.we>v.wd)return "The extract cannot weigh more than the drug it came from.";
+  const p=v.we/v.wd*100;return {r:`Extract yield = <b>${f2(p)} %</b>`,s:[`Yield = ${f4(v.we)} ÷ ${f4(v.wd)} × 100 = ${f2(p)} %`]}},
+ fm:"Extract yield % = (weight of dried extract ÷ weight of dried drug) × 100",
+ nt:"Dry or evaporate the extract to constant weight before weighing, and weigh the drug after drying too, so both weights are on the same basis. State the solvent and the method (maceration, Soxhlet, percolation) with the result."},
+ {id:"calib",neg:["bi"],ic:"c_ms",sn:"Content from curve",sd:"mg/g from absorbance",g:"Quality control",n:"Content from a calibration curve (mg/g)",d:"Constituent content in the dried drug from a spectrophotometric calibration curve.",
+ f:[["ab","Absorbance of the sample"],["sl","Slope of the curve (AU per ug/mL)"],["bi","Intercept of the curve"],["df","Dilution factor (1 if undiluted)",1],["w","Weight of dried drug (g)"],["v","Final volume of the sample (mL)"]],
+ c:v=>{if(v.sl===0)return "The slope cannot be 0.";if(v.w<=0)return "Enter the weight of the dried drug.";if(v.v<=0)return "Enter the final volume.";const df=v.df>0?v.df:1;
+  const c0=(v.ab-v.bi)/v.sl;if(c0<0)return "The absorbance gives a negative concentration. Check the curve and the blank.";
+  const cs=c0*df,ug=cs*v.v,mg=ug/1000/v.w;
+  return {r:`Content = <b>${f2(mg)} mg/g</b>`,s:[`Concentration from the curve = (${f4(v.ab)} − ${f4(v.bi)}) ÷ ${f4(v.sl)} = ${f2(c0)} µg/mL`,`With the dilution factor = ${f2(c0)} × ${f4(df)} = ${f2(cs)} µg/mL`,`Mass in ${f4(v.v)} mL = ${f2(cs)} × ${f4(v.v)} = ${f2(ug)} µg`,`Content = ${f2(ug)} µg ÷ ${f4(v.w)} g = ${f2(mg)} mg/g of dried drug`]}},
+ fm:"Content (mg/g) = [(A − intercept) ÷ slope] × DF × V ÷ (1000 × W)",
+ nt:"Build the curve with at least five standard concentrations and check its R² (above 0.995) before trusting the result. For total phenolics express as mg gallic acid equivalent per g (mg GAE/g); for flavonoids as mg quercetin or rutin equivalent per g. Use the weight of the dried drug, not the fresh weight."},
+ {id:"sapval",ic:"c_acidv",sn:"Saponification value",sd:"mg KOH per g of oil",g:"Quality control",n:"Saponification value",d:"KOH needed to saponify 1 g of a fixed oil, by back-titration.",
+ f:[["b","Blank titre (mL)"],["s","Sample titre (mL)"],["n","Normality of the HCl (N)",0.5],["w","Weight of the oil (g)"]],
+ c:v=>{if(v.w<=0)return "Enter the weight of the oil.";if(v.n<=0)return "Enter the normality.";if(v.s>v.b)return "The sample titre cannot be higher than the blank.";
+  const d=v.b-v.s,sv=d*v.n*56.11/v.w;return {r:`Saponification value = <b>${f2(sv)}</b> mg KOH/g`,s:[`KOH used = (${f4(v.b)} − ${f4(v.s)}) × ${f4(v.n)} = ${f4(d*v.n)} mmol`,`SV = ${f4(d*v.n)} × 56.11 ÷ ${f4(v.w)} = ${f2(sv)} mg KOH/g`]}},
+ fm:"SV = (blank titre − sample titre) × N × 56.11 ÷ weight of oil",
+ nt:"Boil the oil with excess 0.5 N alcoholic KOH, then back-titrate the unused alkali with 0.5 N HCl. Run a blank the same way. 56.11 is the molecular weight of KOH."},
+ {id:"iodval",ic:"c_wash",sn:"Iodine value",sd:"g I₂ per 100 g of oil",g:"Quality control",n:"Iodine value",d:"Unsaturation of a fixed oil, as grams of iodine absorbed by 100 g.",
+ f:[["b","Blank titre (mL)"],["s","Sample titre (mL)"],["n","Normality of the thiosulfate (N)",0.1],["w","Weight of the oil (g)"]],
+ c:v=>{if(v.w<=0)return "Enter the weight of the oil.";if(v.n<=0)return "Enter the normality.";if(v.s>v.b)return "The sample titre cannot be higher than the blank.";
+  const d=v.b-v.s,iv=d*v.n*12.69/v.w;return {r:`Iodine value = <b>${f2(iv)}</b> g I₂/100 g`,s:[`Iodine absorbed = (${f4(v.b)} − ${f4(v.s)}) × ${f4(v.n)} = ${f4(d*v.n)} mmol`,`IV = ${f4(d*v.n)} × 12.69 ÷ ${f4(v.w)} = ${f2(iv)} g I₂ per 100 g`]}},
+ fm:"IV = (blank titre − sample titre) × N × 12.69 ÷ weight of oil",
+ nt:"Wijs or Hanus method: add excess iodine monobromide or iodine chloride, leave in the dark, then titrate the excess with 0.1 N sodium thiosulfate. 12.69 = 0.1269 g of iodine per mL of 1 N thiosulfate, scaled to 100 g of oil."},
+ {id:"voil",ic:"c_wv",sn:"Volatile oil",sd:"v/w from distillation",g:"Quality control",n:"Volatile oil content (% v/w)",d:"Volume of volatile oil obtained from a weighed drug by hydrodistillation.",
+ f:[["vo","Volume of oil collected (mL)"],["w","Weight of the drug (g)"]],
+ c:v=>{if(v.w<=0)return "Enter the weight of the drug.";if(v.vo<0)return "The volume cannot be negative.";
+  const p=v.vo/v.w*100;return {r:`Volatile oil = <b>${f2(p)} % v/w</b>`,s:[`% v/w = ${f4(v.vo)} ÷ ${f4(v.w)} × 100 = ${f2(p)}`]}},
+ fm:"Volatile oil % (v/w) = (volume of oil in mL ÷ weight of drug in g) × 100",
+ nt:"Use a Clevenger apparatus and read the volume in the graduated receiver once the oil layer has separated. Distil for the time stated in the monograph (usually 2 to 4 hours) and report the drug weight as used."},
+ {id:"conc",ic:"c_molar",sn:"Concentration",sd:"M, N and % w/v",g:"Solutions",n:"Concentration converter (M, N, % w/v)",d:"Convert between molarity, normality and percentage concentration.",
+ f:[["m","Molarity (mol/L)"],["mw","Molecular weight (g/mol)"],["eq","Equivalents per mole (n)",1]],
+ c:v=>{if(v.m<=0)return "Enter the molarity.";if(v.mw<=0)return "Enter the molecular weight.";const n=v.eq>0?v.eq:1,N=v.m*n,pw=v.m*v.mw/10;
+  return {r:`Normality = <b>${f4(N)} N</b><span class="rnote">% w/v = ${f2(pw)} g per 100 mL</span>`,s:[`Normality = ${f4(v.m)} × ${f4(n)} = ${f4(N)} N`,`% w/v = ${f4(v.m)} × ${f4(v.mw)} ÷ 10 = ${f2(pw)} g per 100 mL`]}},
+ fm:"N = M × n        % w/v = M × MW ÷ 10",
+ nt:"n is the number of equivalents per mole: 1 for HCl, NaOH and KOH; 2 for H2SO4, Na2CO3 and Ca(OH)2; 3 for H3PO4."}
 ];
 function tools(){setHeader("Calculators",true);navOn("tools");
  const groups=[...new Set(CALCS.map(c=>c.g))];
@@ -1891,7 +1929,7 @@ function calc(id){const c=CALCS.find(x=>x.id===id);if(!c)return tools();setHeade
  const run=()=>{MM=null;const v={};let missing=false;c.f.forEach(([k,,,o])=>{if(o&&o.t==="text"){v[k]=$("#c_"+k).value.trim();if(!v[k])missing=true;return}const x=parseFloat($("#c_"+k).value);v[k]=isNaN(x)?(c.opt&&c.opt.includes(k)?0:NaN):x;if(isNaN(v[k]))missing=true});
   const nx=$("#cnext");if(nx)nx.hidden=true;
   if(missing){$("#cout").innerHTML="Enter values.";$("#csteps").innerHTML="";last="";cvRun();return}
-  if(Object.values(v).some(x=>typeof x==="number"&&x<0)){$("#cout").innerHTML="Values cannot be negative.";$("#csteps").innerHTML="";last="";return}
+  if(Object.entries(v).some(([k,x])=>typeof x==="number"&&x<0&&!(c.neg&&c.neg.includes(k)))){$("#cout").innerHTML="Values cannot be negative.";$("#csteps").innerHTML="";last="";return}
   const r=c.c(v);if(typeof r==="string"){$("#cout").innerHTML=esc(r);$("#cout").classList.remove("hasx");$("#csteps").innerHTML="";last="";cvRun();return}
   if(r.val!=null)MM=r.val;cvRun();
   $("#cout").innerHTML=r.r+(r.x||"");$("#cout").classList.toggle("one",(r.r.match(/<b>/g)||[]).length===1);$("#cout").classList.toggle("hasx",!!r.x);$("#csteps").innerHTML=r.x?"":`<ol class="calcsteps">${r.s.map(x=>`<li>${x}</li>`).join("")}</ol>`;if(nx&&r.val!=null){nx.hidden=false;nx.onclick=()=>{try{sessionStorage.setItem("elx-prefill",JSON.stringify({id:c.next.id,k:c.next.k,v:r.val}))}catch(e){}go("calc-"+c.next.id)}}

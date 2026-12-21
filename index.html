@@ -1870,7 +1870,7 @@ const CALCS=[
   const cs=c0*df,ug=cs*v.v,mg=ug/1000/v.w;
   return {r:`Content = <b>${f2(mg)} mg/g</b>`,s:[`Concentration from the curve = (${f4(v.ab)} − ${f4(v.bi)}) ÷ ${f4(v.sl)} = ${f2(c0)} µg/mL`,`With the dilution factor = ${f2(c0)} × ${f4(df)} = ${f2(cs)} µg/mL`,`Mass in ${f4(v.v)} mL = ${f2(cs)} × ${f4(v.v)} = ${f2(ug)} µg`,`Content = ${f2(ug)} µg ÷ ${f4(v.w)} g = ${f2(mg)} mg/g of dried drug`]}},
  fm:"Content (mg/g) = [(A − intercept) ÷ slope] × DF × V ÷ (1000 × W)",
- nt:"Build the curve with at least five standard concentrations and check its R² (above 0.995) before trusting the result. For total phenolics express as mg gallic acid equivalent per g (mg GAE/g); for flavonoids as mg quercetin or rutin equivalent per g. Use the weight of the dried drug, not the fresh weight."},
+ nt:"Build the curve with at least five standard concentrations and check its R² (commonly 0.995 or better) before trusting the result. For total phenolics express as mg gallic acid equivalent per g (mg GAE/g); for flavonoids as mg quercetin or rutin equivalent per g. Use the weight of the dried drug, not the fresh weight."},
  {id:"sapval",ic:"c_acidv",sn:"Saponification value",sd:"mg KOH per g of oil",g:"Quality control",n:"Saponification value",d:"KOH needed to saponify 1 g of a fixed oil, by back-titration.",
  f:[["b","Blank titre (mL)"],["s","Sample titre (mL)"],["n","Normality of the HCl (N)",0.5],["w","Weight of the oil (g)"]],
  c:v=>{if(v.w<=0)return "Enter the weight of the oil.";if(v.n<=0)return "Enter the normality.";if(v.s>v.b)return "The sample titre cannot be higher than the blank.";
@@ -1882,8 +1882,8 @@ const CALCS=[
  c:v=>{if(v.w<=0)return "Enter the weight of the oil.";if(v.n<=0)return "Enter the normality.";if(v.s>v.b)return "The sample titre cannot be higher than the blank.";
   const d=v.b-v.s,iv=d*v.n*12.69/v.w;return {r:`Iodine value = <b>${f2(iv)}</b> g I₂/100 g`,s:[`Iodine absorbed = (${f4(v.b)} − ${f4(v.s)}) × ${f4(v.n)} = ${f4(d*v.n)} mmol`,`IV = ${f4(d*v.n)} × 12.69 ÷ ${f4(v.w)} = ${f2(iv)} g I₂ per 100 g`]}},
  fm:"IV = (blank titre − sample titre) × N × 12.69 ÷ weight of oil",
- nt:"Wijs or Hanus method: add excess iodine monobromide or iodine chloride, leave in the dark, then titrate the excess with 0.1 N sodium thiosulfate. 12.69 = 0.1269 g of iodine per mL of 1 N thiosulfate, scaled to 100 g of oil."},
- {id:"voil",ic:"c_wv",sn:"Volatile oil",sd:"v/w from distillation",g:"Quality control",n:"Volatile oil content (% v/w)",d:"Volume of volatile oil obtained from a weighed drug by hydrodistillation.",
+ nt:"Wijs method uses iodine monochloride (ICl) and Hanus uses iodine monobromide (IBr); either way add an excess, leave the flask in the dark, then titrate the excess with 0.1 N sodium thiosulfate. 12.69 = 0.1269 g of iodine per mL of 1 N thiosulfate, scaled to 100 g of oil."},
+ {id:"voil",ic:"c_swell",sn:"Volatile oil",sd:"v/w from distillation",g:"Quality control",n:"Volatile oil content (% v/w)",d:"Volume of volatile oil obtained from a weighed drug by hydrodistillation.",
  f:[["vo","Volume of oil collected (mL)"],["w","Weight of the drug (g)"]],
  c:v=>{if(v.w<=0)return "Enter the weight of the drug.";if(v.vo<0)return "The volume cannot be negative.";
   const p=v.vo/v.w*100;return {r:`Volatile oil = <b>${f2(p)} % v/w</b>`,s:[`% v/w = ${f4(v.vo)} ÷ ${f4(v.w)} × 100 = ${f2(p)}`]}},

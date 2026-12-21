@@ -465,6 +465,22 @@ h2.title i.toxb{font-size:12px;padding:2px 8px 2px 6px}
 .txhd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.txhd small{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .sic.txs{background:var(--warnbg);color:#b03a2e}.sic.txs svg{width:22px;height:22px}
 .txph .phfb small,.txhero .phfb small,.txorg .phfb small{font-size:12px}
+
+/* calculators: sticky result bar (shown only while the result line is off-screen), sub-groups, folding Method card */
+.sres{position:fixed;left:0;right:0;bottom:var(--navh,calc(69px + env(safe-area-inset-bottom)));background:var(--navy);color:#fff;padding:11px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:7;box-shadow:0 -4px 16px rgba(0,0,0,.20);font-size:15px;border-top:2px solid var(--gold)}
+.sres.on{display:flex}
+.sres b{color:#8ee0b4;font-size:20px;letter-spacing:.2px}
+body.hasres #app{padding-bottom:76px}
+.slbl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:16px 2px 7px;font-weight:700}
+.lbl+.slbl{margin-top:4px}
+details.mnote{padding:14px 16px}
+details.mnote summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+details.mnote summary::-webkit-details-marker{display:none}
+details.mnote summary h3{margin:0;display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+details.mnote .mchev{display:flex;color:var(--amber);transform:rotate(90deg);transition:transform .15s}
+details.mnote .mchev .ico{width:18px;height:18px}
+details.mnote[open] .mchev{transform:rotate(-90deg)}
+details.mnote .mbody{margin-top:10px;font-size:14.5px;line-height:1.55;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1763,48 +1779,48 @@ function parseAdduct(src){const s=String(src||"").replace(/\s+/g,"").replace(/[�
  while((t=re.exec(m[2]))){const p=parseFormula(t[3]);if(p.err)return {err:"In the ion: "+p.err};terms.push({s:t[1]==="+"?1:-1,k:t[2]?+t[2]:1,f:t[3],p})}
  return {n,z,sg,terms}}
 const CALCS=[
- {id:"moisture",ic:"c_moist",sn:"Moisture content",sd:"Loss on drying at 105 °C",g:"Quality control",n:"Moisture content (loss on drying)",d:"Water and volatile matter lost on drying at 105 °C.",
+ {id:"moisture",ic:"c_moist",sn:"Moisture content",sd:"Loss on drying at 105 °C",g:"Quality control",sg:"Drug quality",n:"Moisture content (loss on drying)",d:"Water and volatile matter lost on drying at 105 °C.",
   f:[["w1","Empty dish (g)"],["w2","Dish + sample before drying (g)"],["w3","Dish + sample after drying to constant weight (g)"]],
   c:v=>{const s=v.w2-v.w1,l=v.w2-v.w3;if(s<=0)return "Dish + sample must be heavier than the empty dish.";if(l<0)return "Weight after drying cannot be higher than before.";if(v.w3<v.w1)return "Weight after drying cannot be lower than the empty dish.";
    const p=l/s*100;return {r:`Moisture content = <b>${f2(p)} %</b>`,s:[`Sample weight = ${f4(v.w2)} − ${f4(v.w1)} = ${f4(s)} g`,`Loss on drying = ${f4(v.w2)} − ${f4(v.w3)} = ${f4(l)} g`,`% = ${f4(l)} ÷ ${f4(s)} × 100 = ${f2(p)} %`,`Dry matter = ${f2(100-p)} %`]}},
   fm:"Moisture % = (loss in weight ÷ weight of sample) × 100",nt:"Dry at 105 °C until two successive weighings differ by not more than 0.5 mg (constant weight). Cool in a desiccator before weighing."},
- {id:"ash",ic:"c_ash",g:"Quality control",n:"Total ash",d:"Inorganic residue after incineration.",
+ {id:"ash",ic:"c_ash",g:"Quality control",sg:"Drug quality",n:"Total ash",d:"Inorganic residue after incineration.",
   f:[["w1","Empty crucible (g)"],["w2","Crucible + drug (g)"],["w3","Crucible + ash after incineration (g)"]],
   c:v=>{const s=v.w2-v.w1,a=v.w3-v.w1;if(s<=0)return "Crucible + drug must be heavier than the empty crucible.";if(a<0||v.w3>v.w2)return "Check weights: crucible + ash must be between empty crucible and crucible + drug.";
    const p=a/s*100;return {r:`Total ash = <b>${f2(p)} %</b>`,s:[`Weight of drug = ${f4(v.w2)} − ${f4(v.w1)} = ${f4(s)} g`,`Weight of ash = ${f4(v.w3)} − ${f4(v.w1)} = ${f4(a)} g`,`% = ${f4(a)} ÷ ${f4(s)} × 100 = ${f2(p)} %`]}},
   fm:"Total ash % = (weight of ash ÷ weight of air-dried drug) × 100",nt:"Incinerate 2–3 g drug in a tared crucible at ≤ 450 °C until free from carbon; cool in a desiccator and weigh. If carbon remains, moisten with hot water, filter, ignite the residue, add the filtrate, evaporate and ignite again."},
- {id:"acidash",ic:"c_aash",sd:"Silica – earthy contamination",g:"Quality control",n:"Acid-insoluble ash",d:"Mainly silica (sand, soil) – shows earthy contamination.",
+ {id:"acidash",ic:"c_aash",sd:"Silica – earthy contamination",g:"Quality control",sg:"Drug quality",n:"Acid-insoluble ash",d:"Mainly silica (sand, soil) – shows earthy contamination.",
   f:[["w","Weight of air-dried drug used for total ash (g)"],["w1","Empty crucible (g)"],["w3","Crucible + acid-insoluble residue after ignition (g)"]],
   c:v=>{const a=v.w3-v.w1;if(v.w<=0)return "Enter the drug weight.";if(a<0)return "Crucible + residue cannot be lighter than the empty crucible.";if(a>v.w)return "The residue cannot be heavier than the drug sample.";
    const p=a/v.w*100;return {r:`Acid-insoluble ash = <b>${f2(p)} %</b>`,s:[`Residue = ${f4(v.w3)} − ${f4(v.w1)} = ${f4(a)} g`,`% = ${f4(a)} ÷ ${f4(v.w)} × 100 = ${f2(p)} %`]}},
   fm:"Acid-insoluble ash % = (weight of residue ÷ weight of air-dried drug) × 100",nt:"Boil the total ash with 25 mL dilute HCl (~2 M) for 5 min, collect the insoluble matter on ashless filter paper, wash with hot water, ignite, cool and weigh."},
- {id:"waterash",ic:"c_wash",sd:"Ash that dissolves in water",g:"Quality control",n:"Water-soluble ash",d:"Part of the total ash that dissolves in water.",
+ {id:"waterash",ic:"c_wash",sd:"Ash that dissolves in water",g:"Quality control",sg:"Drug quality",n:"Water-soluble ash",d:"Part of the total ash that dissolves in water.",
   f:[["w","Weight of air-dried drug (g)"],["ta","Weight of total ash (g)"],["ins","Weight of water-insoluble residue after ignition (g)"]],
   c:v=>{if(v.w<=0)return "Enter the drug weight.";if(v.ins>v.ta)return "Insoluble residue cannot exceed the total ash.";if(v.ta>v.w)return "Total ash cannot be heavier than the drug sample.";
    const d=v.ta-v.ins,p=d/v.w*100;return {r:`Water-soluble ash = <b>${f2(p)} %</b>`,s:[`Water-soluble ash = ${f4(v.ta)} − ${f4(v.ins)} = ${f4(d)} g`,`% = ${f4(d)} ÷ ${f4(v.w)} × 100 = ${f2(p)} %`]}},
   fm:"Water-soluble ash % = [(total ash − water-insoluble residue) ÷ weight of drug] × 100",nt:"Boil the total ash with 25 mL water for 5 min, collect insoluble matter on ashless filter paper, wash with hot water, ignite for 15 min at ≤ 450 °C and weigh."},
- {id:"extractive",ic:"c_extr",sn:"Extractive value",sd:"Alcohol- or water-soluble",g:"Quality control",n:"Extractive value (alcohol- or water-soluble)",d:"Cold maceration method.",
+ {id:"extractive",ic:"c_extr",sn:"Extractive value",sd:"Alcohol- or water-soluble",g:"Quality control",sg:"Drug quality",n:"Extractive value (alcohol- or water-soluble)",d:"Cold maceration method.",
   f:[["w","Weight of air-dried drug (g)",5],["vt","Total volume of solvent (mL)",100],["va","Volume of filtrate evaporated (mL)",20],["d1","Empty dish (g)"],["d2","Dish + dried residue (g)"]],
   c:v=>{const r=v.d2-v.d1;if(v.w<=0||v.va<=0||v.vt<=0)return "Enter drug weight and volumes.";if(r<0)return "Dish + residue cannot be lighter than the empty dish.";if(v.va>v.vt)return "Evaporated volume cannot exceed the total volume.";
    const tot=r*v.vt/v.va,p=tot/v.w*100;return {r:`Extractive value = <b>${f2(p)} %</b>`,s:[`Residue in ${f4(v.va)} mL = ${f4(v.d2)} − ${f4(v.d1)} = ${f4(r)} g`,`Residue in ${f4(v.vt)} mL = ${f4(r)} × ${f4(v.vt)} ÷ ${f4(v.va)} = ${f4(tot)} g`,`% = ${f4(tot)} ÷ ${f4(v.w)} × 100 = ${f2(p)} %`]}},
   fm:"Extractive % = [residue × (total volume ÷ volume evaporated)] ÷ weight of drug × 100",nt:"Macerate 5 g coarse powder with 100 mL solvent (ethanol of the stated strength, or chloroform water for water-soluble extractive) in a closed flask for 24 h, shaking frequently during the first 6 h. Filter rapidly, evaporate 20 mL of filtrate to dryness in a tared dish, dry at 105 °C and weigh."},
- {id:"swelling",ic:"c_swell",sd:"Mucilage drugs (mL/g)",g:"Quality control",n:"Swelling index",d:"Volume occupied by 1 g of drug after swelling in water (mucilage drugs).",
+ {id:"swelling",ic:"c_swell",sd:"Mucilage drugs (mL/g)",g:"Quality control",sg:"Drug quality",n:"Swelling index",d:"Volume occupied by 1 g of drug after swelling in water (mucilage drugs).",
   f:[["w","Weight of drug (g)",1],["v1","Volume after swelling – tube 1 (mL)"],["v2","Tube 2 (mL) – optional"],["v3","Tube 3 (mL) – optional"]],
   opt:["v1","v2","v3"],
   c:v=>{if(v.w<=0)return "Enter the drug weight.";const vs=[v.v1,v.v2,v.v3].filter(x=>x>0);if(!vs.length)return "Enter at least one swollen volume.";
    const m=vs.reduce((a,b)=>a+b,0)/vs.length,si=m/v.w;return {r:`Swelling index = <b>${f2(si)}</b> mL/g`,s:[vs.length>1?`Mean volume = (${vs.map(f4).join(" + ")}) ÷ ${vs.length} = ${f2(m)} mL`:`Volume = ${f4(m)} mL`,`Swelling index = ${f2(m)} ÷ ${f4(v.w)} = ${f2(si)} mL/g`]}},
   fm:"Swelling index = mean volume (mL) occupied by the swollen drug ÷ weight of drug (g)",nt:"Place 1 g drug in a 25 mL glass-stoppered graduated cylinder, moisten with 1 mL ethanol 96%, add 25 mL water, shake every 10 min for 1 h, then let stand (4 h, or as stated in the monograph). Read the volume of the swollen material. Run three tests at the same time and take the mean."},
- {id:"foaming",ic:"c_foam",sd:"Saponin drugs (WHO)",g:"Quality control",n:"Foaming index",d:"Foaming ability of saponin-containing drugs (WHO method).",
+ {id:"foaming",ic:"c_foam",sd:"Saponin drugs (WHO)",g:"Quality control",sg:"Drug quality",n:"Foaming index",d:"Foaming ability of saponin-containing drugs (WHO method).",
   f:[["a","Volume of decoction (mL) in the tube with 1 cm of foam"],["df","Dilution factor of decoction (1 if not diluted)",1]],
   c:v=>{if(v.a<=0)return "Enter the volume a.";if(!Number.isInteger(v.a))return "a must be a whole number of mL (1-10).";if(v.a<1)return "a must be between 1 and 10 mL (the volume in the first tube that gives 1 cm of foam).";if(v.a>10)return "a must be between 1 and 10 mL. If no tube reaches 1 cm, the foaming index is less than 100.";const df=v.df>0?v.df:1,fi=1000*df/v.a;
    return {r:`Foaming index = <b>${Math.round(fi)}</b>`,s:[df!==1?`Foaming index = 1000 × ${f4(df)} ÷ ${f4(v.a)} = ${Math.round(fi)}`:`Foaming index = 1000 ÷ ${f4(v.a)} = ${Math.round(fi)}`]}},
   fm:"Foaming index = 1000 ÷ a   (a = mL of decoction in the tube with 1 cm foam)",nt:"Boil 1 g powder in 100 mL water for 30 min, cool, filter, and make up to 100 mL. Put 1, 2, 3 … 10 mL into ten test tubes and make each up to 10 mL with water. Stopper, shake lengthwise for 15 s, stand 15 min and measure the foam height. If foam is less than 1 cm in all tubes → index < 100. If more than 1 cm in tube 1 already → dilute the decoction further (enter the dilution factor)."},
- {id:"stomatal",ic:"c_stom",sd:"Stomata among epidermal cells",g:"Quality control",n:"Stomatal index",d:"Proportion of stomata among epidermal cells – constant for a species.",
+ {id:"stomatal",ic:"c_stom",sd:"Stomata among epidermal cells",g:"Quality control",sg:"Drug quality",n:"Stomatal index",d:"Proportion of stomata among epidermal cells – constant for a species.",
   f:[["s","Number of stomata (S)"],["e","Number of epidermal cells (E) in the same area"]],
   c:v=>{if(v.s<0||v.e<0||v.s+v.e<=0)return "Enter the counts.";const si=v.s/(v.s+v.e)*100;
    return {r:`Stomatal index = <b>${f2(si)} %</b>`,s:[`SI = ${f4(v.s)} ÷ (${f4(v.s)} + ${f4(v.e)}) × 100 = ${f2(si)}`]}},
   fm:"Stomatal index = S ÷ (S + E) × 100",nt:"Count in several fields of the same surface (upper or lower epidermis) with a camera lucida or eyepiece grid, and take the mean. Subsidiary cells are counted as epidermal cells; each stoma (pair of guard cells) counts as one."},
- {id:"acidvalue",ic:"c_acidv",sd:"Free fatty acids in oils",g:"Quality control",n:"Acid value",d:"mg KOH needed to neutralize the free fatty acids in 1 g of fixed oil, fat or resin.",
+ {id:"acidvalue",ic:"c_acidv",sd:"Free fatty acids in oils",g:"Quality control",sg:"Fixed oils",n:"Acid value",d:"mg KOH needed to neutralize the free fatty acids in 1 g of fixed oil, fat or resin.",
   f:[["w","Weight of sample (g)"],["v","Volume of KOH (or NaOH) used (mL)"],["n","Normality of KOH (N)",0.1],["vb","Blank titration (mL) – optional",0]],
   opt:["vb"],
   c:v=>{if(v.w<=0)return "Enter the sample weight.";if(v.n<=0)return "Enter the normality.";const net=v.v-(v.vb||0);if(net<0)return v.vb?"Blank volume is larger than the sample titration.":"Enter the titration volume.";
@@ -1857,13 +1873,13 @@ const CALCS=[
     s:[`C = ${C}, H = ${H}, N = ${N}, X (F + Cl + Br + I) = ${X}`,`RDBE = ${C} − (${H} + ${X})/2 + ${N}/2 + 1 = ${fr(R)}`,...(Number.isInteger(R)?[]:["Half-integer value: an odd-electron species (radical) or an ion formula."]),...(ns?[ns]:[])]}},
   fm:"RDBE = C − (H + X)/2 + N/2 + 1   (X = F + Cl + Br + I; O, S and P are ignored)",
   nt:"Each ring or double bond counts 1; a triple bond counts 2 (benzene = 4). Enter the neutral molecule, not the ion. Elements other than C, H, N, O, S, P and the halogens are not counted, so the value is not valid for formulas with Si, B or metals. The nitrogen rule applies to neutral, even-electron molecules of these elements; the nominal mass here is the sum of integer mass numbers (C 12, H 1, N 14, O 16 …), not the rounded monoisotopic mass."},
- {id:"yieldx",ic:"c_extr",sn:"Extract yield",sd:"Extract from dried drug",g:"Quality control",n:"Extract yield (%)",d:"Percentage of the dried drug recovered as extract.",
+ {id:"yieldx",ic:"c_extr",sn:"Extract yield",sd:"Extract from dried drug",g:"Quality control",sg:"Assays",n:"Extract yield (%)",d:"Percentage of the dried drug recovered as extract.",
  f:[["wd","Weight of dried drug (g)"],["we","Weight of dried extract (g)"]],
  c:v=>{if(v.wd<=0)return "Enter the weight of the dried drug.";if(v.we<0)return "Weight of extract cannot be negative.";if(v.we>v.wd)return "The extract cannot weigh more than the drug it came from.";
   const p=v.we/v.wd*100;return {r:`Extract yield = <b>${f2(p)} %</b>`,s:[`Yield = ${f4(v.we)} ÷ ${f4(v.wd)} × 100 = ${f2(p)} %`]}},
  fm:"Extract yield % = (weight of dried extract ÷ weight of dried drug) × 100",
  nt:"Dry or evaporate the extract to constant weight before weighing, and weigh the drug after drying too, so both weights are on the same basis. State the solvent and the method (maceration, Soxhlet, percolation) with the result."},
- {id:"calib",neg:["bi"],ic:"c_ms",sn:"Content from curve",sd:"mg/g from absorbance",g:"Quality control",n:"Content from a calibration curve (mg/g)",d:"Constituent content in the dried drug from a spectrophotometric calibration curve.",
+ {id:"calib",neg:["bi"],ic:"c_ms",sn:"Content from curve",sd:"mg/g from absorbance",g:"Quality control",sg:"Assays",n:"Content from a calibration curve (mg/g)",d:"Constituent content in the dried drug from a spectrophotometric calibration curve.",
  f:[["ab","Absorbance of the sample"],["sl","Slope of the curve (AU per ug/mL)"],["bi","Intercept of the curve"],["df","Dilution factor (1 if undiluted)",1],["w","Weight of dried drug (g)"],["v","Final volume of the sample (mL)"]],
  c:v=>{if(v.sl===0)return "The slope cannot be 0.";if(v.w<=0)return "Enter the weight of the dried drug.";if(v.v<=0)return "Enter the final volume.";const df=v.df>0?v.df:1;
   const c0=(v.ab-v.bi)/v.sl;if(c0<0)return "The absorbance gives a negative concentration. Check the curve and the blank.";
@@ -1871,19 +1887,19 @@ const CALCS=[
   return {r:`Content = <b>${f2(mg)} mg/g</b>`,s:[`Concentration from the curve = (${f4(v.ab)} − ${f4(v.bi)}) ÷ ${f4(v.sl)} = ${f2(c0)} µg/mL`,`With the dilution factor = ${f2(c0)} × ${f4(df)} = ${f2(cs)} µg/mL`,`Mass in ${f4(v.v)} mL = ${f2(cs)} × ${f4(v.v)} = ${f2(ug)} µg`,`Content = ${f2(ug)} µg ÷ ${f4(v.w)} g = ${f2(mg)} mg/g of dried drug`]}},
  fm:"Content (mg/g) = [(A − intercept) ÷ slope] × DF × V ÷ (1000 × W)",
  nt:"Build the curve with at least five standard concentrations and check its R² (commonly 0.995 or better) before trusting the result. For total phenolics express as mg gallic acid equivalent per g (mg GAE/g); for flavonoids as mg quercetin or rutin equivalent per g. Use the weight of the dried drug, not the fresh weight."},
- {id:"sapval",ic:"c_acidv",sn:"Saponification value",sd:"mg KOH per g of oil",g:"Quality control",n:"Saponification value",d:"KOH needed to saponify 1 g of a fixed oil, by back-titration.",
+ {id:"sapval",ic:"c_acidv",sn:"Saponification value",sd:"mg KOH per g of oil",g:"Quality control",sg:"Fixed oils",n:"Saponification value",d:"KOH needed to saponify 1 g of a fixed oil, by back-titration.",
  f:[["b","Blank titre (mL)"],["s","Sample titre (mL)"],["n","Normality of the HCl (N)",0.5],["w","Weight of the oil (g)"]],
  c:v=>{if(v.w<=0)return "Enter the weight of the oil.";if(v.n<=0)return "Enter the normality.";if(v.s>v.b)return "The sample titre cannot be higher than the blank.";
   const d=v.b-v.s,sv=d*v.n*56.11/v.w;return {r:`Saponification value = <b>${f2(sv)}</b> mg KOH/g`,s:[`KOH used = (${f4(v.b)} − ${f4(v.s)}) × ${f4(v.n)} = ${f4(d*v.n)} mmol`,`SV = ${f4(d*v.n)} × 56.11 ÷ ${f4(v.w)} = ${f2(sv)} mg KOH/g`]}},
  fm:"SV = (blank titre − sample titre) × N × 56.11 ÷ weight of oil",
  nt:"Boil the oil with excess 0.5 N alcoholic KOH, then back-titrate the unused alkali with 0.5 N HCl. Run a blank the same way. 56.11 is the molecular weight of KOH."},
- {id:"iodval",ic:"c_wash",sn:"Iodine value",sd:"g I₂ per 100 g of oil",g:"Quality control",n:"Iodine value",d:"Unsaturation of a fixed oil, as grams of iodine absorbed by 100 g.",
+ {id:"iodval",ic:"c_wash",sn:"Iodine value",sd:"g I₂ per 100 g of oil",g:"Quality control",sg:"Fixed oils",n:"Iodine value",d:"Unsaturation of a fixed oil, as grams of iodine absorbed by 100 g.",
  f:[["b","Blank titre (mL)"],["s","Sample titre (mL)"],["n","Normality of the thiosulfate (N)",0.1],["w","Weight of the oil (g)"]],
  c:v=>{if(v.w<=0)return "Enter the weight of the oil.";if(v.n<=0)return "Enter the normality.";if(v.s>v.b)return "The sample titre cannot be higher than the blank.";
   const d=v.b-v.s,iv=d*v.n*12.69/v.w;return {r:`Iodine value = <b>${f2(iv)}</b> g I₂/100 g`,s:[`Iodine absorbed = (${f4(v.b)} − ${f4(v.s)}) × ${f4(v.n)} = ${f4(d*v.n)} mmol`,`IV = ${f4(d*v.n)} × 12.69 ÷ ${f4(v.w)} = ${f2(iv)} g I₂ per 100 g`]}},
  fm:"IV = (blank titre − sample titre) × N × 12.69 ÷ weight of oil",
  nt:"Wijs method uses iodine monochloride (ICl) and Hanus uses iodine monobromide (IBr); either way add an excess, leave the flask in the dark, then titrate the excess with 0.1 N sodium thiosulfate. 12.69 = 0.1269 g of iodine per mL of 1 N thiosulfate, scaled to 100 g of oil."},
- {id:"voil",ic:"c_swell",sn:"Volatile oil",sd:"v/w from distillation",g:"Quality control",n:"Volatile oil content (% v/w)",d:"Volume of volatile oil obtained from a weighed drug by hydrodistillation.",
+ {id:"voil",ic:"c_swell",sn:"Volatile oil",sd:"v/w from distillation",g:"Quality control",sg:"Drug quality",n:"Volatile oil content (% v/w)",d:"Volume of volatile oil obtained from a weighed drug by hydrodistillation.",
  f:[["vo","Volume of oil collected (mL)"],["w","Weight of the drug (g)"]],
  c:v=>{if(v.w<=0)return "Enter the weight of the drug.";if(v.vo<0)return "The volume cannot be negative.";
   const p=v.vo/v.w*100;return {r:`Volatile oil = <b>${f2(p)} % v/w</b>`,s:[`% v/w = ${f4(v.vo)} ÷ ${f4(v.w)} × 100 = ${f2(p)}`]}},
@@ -1898,7 +1914,9 @@ const CALCS=[
 ];
 function tools(){setHeader("Calculators",true);navOn("tools");
  const groups=[...new Set(CALCS.map(c=>c.g))];
- app.innerHTML=groups.map(g=>`<div class="lbl">${esc(g==="Quality control"?"Pharmacognosy – quality control":g)}</div><div class="cgrid">${CALCS.filter(c=>c.g===g).map(c=>`<div class="ctile" data-go="calc-${c.id}" role="button" tabindex="0">${c.ic?`<span class="cic">${ico(c.ic)}</span>`:""}<b>${esc(c.sn||c.n)}</b><span>${esc(c.sd||c.d)}</span></div>`).join("")}</div>`).join("");bind()}
+ const tile=c=>`<div class="ctile" data-go="calc-${c.id}" role="button" tabindex="0">${c.ic?`<span class="cic">${ico(c.ic)}</span>`:""}<b>${esc(c.sn||c.n)}</b><span>${esc(c.sd||c.d)}</span></div>`;
+ app.innerHTML=groups.map(g=>{const L=CALCS.filter(c=>c.g===g),sgs=[...new Set(L.map(c=>c.sg||""))];
+  return `<div class="lbl">${esc(g==="Quality control"?"Pharmacognosy – quality control":g)}</div>`+sgs.map(s=>`${s?`<div class="slbl">${esc(s)}</div>`:""}<div class="cgrid">${L.filter(c=>(c.sg||"")===s).map(tile).join("")}</div>`).join("")}).join("");bind()}
 /* molar mass: IUPAC standard atomic weights (abridged) */
 const AW={H:1.008,He:4.0026,Li:6.94,Be:9.0122,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.180,Na:22.990,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,Ar:39.95,K:39.098,Ca:40.078,Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,Ga:69.723,Ge:72.630,As:74.922,Se:78.971,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,Nb:92.906,Mo:95.95,Ru:101.07,Rh:102.91,Pd:106.42,Ag:107.87,Cd:112.41,In:114.82,Sn:118.71,Sb:121.76,Te:127.60,I:126.90,Xe:131.29,Cs:132.91,Ba:137.33,La:138.91,Ce:140.12,Pr:140.91,Nd:144.24,Sm:150.36,Eu:151.96,Gd:157.25,Tb:158.93,Dy:162.50,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,Re:186.21,Os:190.23,Ir:192.22,Pt:195.08,Au:196.97,Hg:200.59,Tl:204.38,Pb:207.2,Bi:208.98,Th:232.04,Pa:231.04,U:238.03};
 function parseFormula(src){const s=String(src||"").replace(/\s+/g,"").replace(/[₀-₉]/g,d=>"₀₁₂₃₄₅₆₇₈₉".indexOf(d));if(!s)return {err:"Enter a formula."};
@@ -1913,6 +1931,17 @@ function parseFormula(src){const s=String(src||"").replace(/\s+/g,"").replace(/[
   try{const o=grp();if(i<body.length)throw "Brackets don't match.";add(o,k)}catch(e){return {err:String(e)}}}
  if(!order.length)return {err:"Enter a formula."};return {tot,order}}
 const subs=t=>String(t).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
+/* Sticky result bar: mirrors the main result line (not tables or side notes) and shows only while that line is off-screen.
+   Updated directly by run(); cleared on every route change. */
+const SRES={el:null,io:null,has:false,vis:true,
+ init(){if(this.el)return;this.el=document.createElement("div");this.el.className="sres";this.el.setAttribute("aria-hidden","true");document.body.appendChild(this.el)},
+ nav(){const n=document.querySelector("nav"),x=n?n.offsetHeight:69;document.documentElement.style.setProperty("--navh",x+"px");return x},
+ show(){const on=this.has&&!this.vis;if(this.el)this.el.classList.toggle("on",on);document.body.classList.toggle("hasres",on)},
+ set(html){this.init();this.has=!!html;if(html&&this.el.innerHTML!==html)this.el.innerHTML=html;this.show()},
+ watch(el){this.init();this.off();const nh=this.nav();if(!el||!("IntersectionObserver" in window))return;
+  this.io=new IntersectionObserver(es=>{this.vis=es[0].isIntersecting;this.show()},{rootMargin:`0px 0px -${nh}px 0px`});this.io.observe(el)},
+ off(){if(this.io){this.io.disconnect();this.io=null}this.has=false;this.vis=true;this.show()}};
+addEventListener("resize",()=>{try{if(SRES.io)SRES.nav()}catch(e){}});
 function calc(id){const c=CALCS.find(x=>x.id===id);if(!c)return tools();setHeader(c.g==="Quality control"?"Quality control":c.g==="TLC"?"TLC":c.g,true);navOn("tools");
  app.innerHTML=`<h2 class="title">${esc(c.n)}</h2><p class="aka">${esc(c.d)}</p>
  <div class="card"><h3>Enter values</h3>${c.f.map(([k,l,def,o])=>o&&o.t==="text"?`<label class="f" for="c_${k}">${esc(l)}</label><input class="inp cfm" id="c_${k}" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(o.ph||"")}"${def!=null?` value="${esc(def)}"`:""}>${o.chips?`<div class="cchips">${o.chips.map(([lb,val])=>`<button class="chip" data-fill="${esc(val)}" data-k="${k}">${esc(lb)}</button>`).join("")}</div>`:""}`
@@ -1921,17 +1950,18 @@ function calc(id){const c=CALCS.find(x=>x.id===id);if(!c)return tools();setHeade
  <div class="card rescard" id="cres"><h3>Result</h3><div class="out" id="cout">Enter values.</div><div id="csteps"></div><div class="cact"><button class="btn" id="cclr">Clear</button><button class="btn pri" id="ccopy">Copy result</button></div>${c.next?`<button class="btn wide cnext" id="cnext" hidden>${esc(c.next.l)} ${ico("chev")}</button>`:""}</div>
  ${c.conv?`<div class="card convc" id="conv"><h3>Convert grams ↔ moles</h3><div class="cvrow"><div><label class="f" for="cv_g">Mass (g)</label><input class="inp" id="cv_g" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 5"></div><span class="cvarr" aria-hidden="true">↔</span><div><label class="f" for="cv_m">Amount (mol)</label><input class="inp" id="cv_m" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 0.1"></div></div><p class="cvhint" id="cvh">Type in either box, the other updates. Uses the molar mass above.</p></div>`:""}
  <div class="card"><h3>Formula</h3>${esc(c.fm)}</div>
- ${c.nt?`<div class="card note"><h3>${ico("bulb")} Method</h3>${esc(c.nt)}</div>`:""}`;
+ ${c.nt?`<details class="card note mnote"><summary><h3>${ico("bulb")} Method</h3><span class="mchev">${ico("chev")}</span></summary><div class="mbody">${esc(c.nt)}</div></details>`:""}`;
+ SRES.watch($("#cout"));
  let last="",MM=null,cvSrc="g";const cvRun=()=>{const g=$("#cv_g"),m=$("#cv_m"),hh=$("#cvh");if(!g)return;const ok=MM>0;g.disabled=m.disabled=!ok;
   if(!ok){hh.textContent="Enter a valid formula first.";return}hh.textContent="Type in either box, the other updates. Uses the molar mass above.";
   if(cvSrc==="g"){const x=parseFloat(g.value);m.value=isNaN(x)||x<0?"":(x/MM<1?(x/MM).toPrecision(3):(x/MM).toFixed(4).replace(/0+$/,"").replace(/\.$/,""))}
   else{const x=parseFloat(m.value);g.value=isNaN(x)||x<0?"":(x*MM).toFixed(3).replace(/0+$/,"").replace(/\.$/,"")}};
  const run=()=>{MM=null;const v={};let missing=false;c.f.forEach(([k,,,o])=>{if(o&&o.t==="text"){v[k]=$("#c_"+k).value.trim();if(!v[k])missing=true;return}const x=parseFloat($("#c_"+k).value);v[k]=isNaN(x)?(c.opt&&c.opt.includes(k)?0:NaN):x;if(isNaN(v[k]))missing=true});
   const nx=$("#cnext");if(nx)nx.hidden=true;
-  if(missing){$("#cout").innerHTML="Enter values.";$("#csteps").innerHTML="";last="";cvRun();return}
-  if(Object.entries(v).some(([k,x])=>typeof x==="number"&&x<0&&!(c.neg&&c.neg.includes(k)))){$("#cout").innerHTML="Values cannot be negative.";$("#csteps").innerHTML="";last="";return}
-  const r=c.c(v);if(typeof r==="string"){$("#cout").innerHTML=esc(r);$("#cout").classList.remove("hasx");$("#csteps").innerHTML="";last="";cvRun();return}
-  if(r.val!=null)MM=r.val;cvRun();
+  if(missing){$("#cout").innerHTML="Enter values.";$("#csteps").innerHTML="";last="";SRES.set("");cvRun();return}
+  if(Object.entries(v).some(([k,x])=>typeof x==="number"&&x<0&&!(c.neg&&c.neg.includes(k)))){$("#cout").innerHTML="Values cannot be negative.";$("#csteps").innerHTML="";last="";SRES.set("");return}
+  const r=c.c(v);if(typeof r==="string"){$("#cout").innerHTML=esc(r);$("#cout").classList.remove("hasx");$("#csteps").innerHTML="";last="";SRES.set("");cvRun();return}
+  if(r.val!=null)MM=r.val;cvRun();{const sb=r.r.replace(/<span class="rnote">[\s\S]*?<\/span>/g,"");SRES.set(/=/.test(sb.replace(/<[^>]+>/g,""))?sb:`${esc(c.sn||c.n)} = ${sb}`)}
   $("#cout").innerHTML=r.r+(r.x||"");$("#cout").classList.toggle("one",(r.r.match(/<b>/g)||[]).length===1);$("#cout").classList.toggle("hasx",!!r.x);$("#csteps").innerHTML=r.x?"":`<ol class="calcsteps">${r.s.map(x=>`<li>${x}</li>`).join("")}</ol>`;if(nx&&r.val!=null){nx.hidden=false;nx.onclick=()=>{try{sessionStorage.setItem("elx-prefill",JSON.stringify({id:c.next.id,k:c.next.k,v:r.val}))}catch(e){}go("calc-"+c.next.id)}}
   last=`${c.n}\n`+c.f.map(([k,l])=>`${l}: ${$("#c_"+k).value||"-"}`).join("\n")+`\n\n`+r.s.join("\n")+`\nResult: ${r.r.replace(/<[^>]+>/g,"")}`};
  try{const pf=JSON.parse(sessionStorage.getItem("elx-prefill")||"null");if(pf&&pf.id===c.id&&$("#c_"+pf.k)){$("#c_"+pf.k).value=pf.v;sessionStorage.removeItem("elx-prefill")}}catch(e){}
@@ -2304,7 +2334,7 @@ const OPH={C:"elixir-img",busy:false,
   if(navigator.onLine&&n>=tot){const o=this.st();o.done=1;this.save(o)}}finally{this.busy=false}},
  auto(){const cn=navigator.connection;if(cn&&(cn.saveData||/2g/.test(cn.effectiveType||"")))return;setTimeout(()=>this.run(),6000)}};
 addEventListener("online",()=>OPH.auto());
-function route(){document.body.classList.remove("trainer");const h=location.hash.slice(1);window.scrollTo(0,0);GC.page(h);
+function route(){document.body.classList.remove("trainer");try{SRES.off()}catch(e){}const h=location.hash.slice(1);window.scrollTo(0,0);GC.page(h);
  if(!h||h==="tests")return testsHome();if(h==="reagents")return home();if(h==="search")return search();if(h==="saved")return saved();if(h==="tools")return tools();if(h==="more")return more();if(h==="backup")return backup();if(h==="start")return startHere();if(h==="atlas")return atlasHome();if(h==="tox")return toxHome();if(h.startsWith("tox-"))return toxItem(h.slice(4));if(h.startsWith("calc-"))return calc(h.slice(5));if(h.startsWith("as-"))return asection(h.slice(3));if(h.startsWith("ag-"))return agroup(h.slice(3));if(h==="families")return families();if(h.startsWith("fam-"))return family(decodeURIComponent(h.slice(4)));if(h.startsWith("a-"))return atlasItem(h.slice(2));if(h==="about")return about();if(h==="results")return results();if(h.startsWith("sheet-"))return sheet(h.slice(6));if(h==="leaves")return leaves();if(h==="microscope-trainer")return microTrainer();if(h.startsWith("lw-"))return leafStep(+h.slice(3));if(h.startsWith("leaf-"))return leafView(h.slice(5));
  if(h.startsWith("ts-"))return tsection(h.slice(3));if(h.startsWith("s-"))return section(h.slice(2));
  if(h.startsWith("r-"))return reagent(h.slice(2));if(h.startsWith("t-"))return test(h.slice(2));home()}

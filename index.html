@@ -1156,6 +1156,7 @@ function search(){setHeader("Search",true);navOn("search");
  app.innerHTML=`<input class="search" id="q" placeholder="Test, reagent, atlas, compound…" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="res"></div>`;
  const q=$("#q"),pick=(arr,f)=>{const v=q.value.trim();if(!v)return arr.map(x=>[x,1]);return arr.map(x=>[x,SRCH.score(v,...f(x))]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])};
  const run=()=>{const v=q.value.trim();
+  if(!v){$("#res").innerHTML=`<div class="empty">Type to search tests, reagents, atlas entries and toxic plants.</div>`;return}
   let ts=pick(T,t=>[t.n+" "+(CL[t.id]||""),t.aim+" "+t.pos+" "+t.pr.join(" ")]);
   let rs=pick(R,r=>[r.n+" "+r.a,r.u+" "+r.r+" "+r.p.map(p=>p.i.map(i=>i[0]).join(" ")).join(" ")]);
   let as=pick(A,a=>[a.n+" "+(a.lat||"")+" "+(a.en||"")+" "+(a.ar||""),a.ex+" "+(a.fam||"")+" "+a.f.join(" ")+" "+(asec(a.s)||{}).n]);
@@ -1166,7 +1167,7 @@ function search(){setHeader("Search",true);navOn("search");
   const exact=!v||[...ts,...rs,...as,...xs].some(x=>SRCH.norm(JSON.stringify(x)).includes(SRCH.norm(v)));
   $("#res").innerHTML=(v&&!exact&&(ts.length||rs.length||as.length||xs.length)?`<p class="disc" style="margin:4px 4px 10px">No exact match for “${esc(v)}” – showing close matches.</p>`:"")
    +(ts.length?`<div class="lbl lbl-tests">Tests (${ts.length})</div>${wrap(ts.map(itemT).join(""))}`:"")+(rs.length?`<div class="lbl lbl-reag">Reagents (${rs.length})</div>${wrap(rs.map(itemR).join(""))}`:"")+(as.length?`<div class="lbl lbl-atlas">Atlas (${as.length})</div>${wrap(as.map(itemA).join(""))}`:"")+(xs.length?`<div class="lbl lbl-atlas">Toxic plants (${xs.length})</div><div class="txgrid">${xs.map(toxCard).join("")}</div>`:"")+(!ts.length&&!rs.length&&!as.length&&!xs.length?`<div class="empty">Nothing found.</div>`:"");bind();txLoad($("#res"))};
- q.oninput=run;run();setTimeout(()=>q.focus(),50)}
+ let tmr=0;q.oninput=()=>{clearTimeout(tmr);if(!q.value.trim())return run();tmr=setTimeout(()=>{if(q.isConnected)run()},120)};run();setTimeout(()=>q.focus(),50)}
 function saved(){setHeader("Saved",true);navOn("saved");
  const h=store.fav.map(k=>k.startsWith("t:")?(tById(k.slice(2))?itemT(tById(k.slice(2))):""):k.startsWith("a:")?(aById(k.slice(2))?itemA(aById(k.slice(2))):""):(byId(k)?itemR(byId(k)):"")).join("");
  app.innerHTML=h?`<div class="list">${h}</div>`:`<div class="empty">Tap ${ico("star")} on any test, reagent or atlas entry to save it here.</div>`;bind()}

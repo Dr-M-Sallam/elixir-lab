@@ -400,6 +400,7 @@ html,body{overscroll-behavior-x:none;overflow-x:clip}#app{overscroll-behavior-x:
 .bkrl{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}.bkr{display:flex;align-items:baseline;gap:10px;padding:10px 14px}.bkr+.bkr{border-top:1px solid var(--line)}.bkr b{font-size:20px;color:var(--pri);min-width:28px;text-align:right}.bkr span{color:var(--ink);font-size:15px}
 .ophc{margin-top:12px}.ophc h3{display:flex;align-items:center;gap:6px}.ophc .ldbar{margin:4px 0 10px}
 .rescard .out.hasx{display:block}.rescard .out.hasx>b{display:block;margin:2px 2px 10px}
+.out .rnote{display:block;flex-basis:100%;margin-top:6px;font-size:14px;line-height:1.45;color:var(--muted)}
 .mmt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 .mmt th{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-align:right;padding:6px 4px 8px;vertical-align:bottom;line-height:1.25}
 .mmt th:first-child,.mmt td:first-child{text-align:left;padding-left:2px}
@@ -1751,7 +1752,7 @@ function chkPh(){document.querySelectorAll(".gal").forEach(g=>{const has=!!g.que
 /* ============ CALCULATORS ============ */
 const f2=x=>(Math.round(x*100)/100).toFixed(2), f4=x=>(+x.toPrecision(4)).toString();
 /* Monoisotopic masses (u) – NIST "Atomic Weights and Isotopic Compositions"; electron mass – CODATA 2022 (NIST) */
-const MI={H:1.00782503223,C:12,N:14.00307400443,O:15.99491461957,F:18.99840316273,Na:22.989769282,P:30.97376199842,S:31.9720711744,Cl:34.968852682,K:38.9637064864,Br:78.9183376,I:126.9044719},ME=0.0005485799090441;
+const MI={H:1.00782503223,C:12,N:14.00307400443,O:15.99491461957,F:18.99840316273,Na:22.989769282,P:30.97376199842,S:31.9720711744,Cl:34.968852682,K:38.9637064864,Br:78.9183376,I:126.9044719,Mg:23.985041697,Si:27.97692653465,Ca:39.962590863,Fe:55.93493633,Cu:62.92959772,Zn:63.92914201,B:11.00930536,Se:79.9165218,Al:26.98153853,As:74.92159457},ME=0.0005485799090441;
 function monoMass(p){const miss=p.order.filter(e=>!(e in MI));if(miss.length)throw `No monoisotopic mass in the table for ${miss.join(", ")} – supported: ${Object.keys(MI).join(", ")}.`;return p.order.reduce((s,e)=>s+MI[e]*p.tot[e],0)}
 function parseAdduct(src){const s=String(src||"").replace(/\s+/g,"").replace(/[−–]/g,"-").replace(/[⁺]/g,"+").replace(/[⁻]/g,"-").replace(/[₀-₉]/g,d=>"₀₁₂₃₄₅₆₇₈₉".indexOf(d)).replace(/[⁰¹²³⁴-⁹]/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(d));
  const m=/^\[?(\d*)M((?:[+-]\d*[A-Z][A-Za-z0-9()]*)*)\]?(\d*)([+-])$/.exec(s);
@@ -1837,13 +1838,24 @@ const CALCS=[
    return {r:`m/z = <b>${mz.toFixed(4)}</b>`,val:+mz.toFixed(5),
     s:[`M (${esc(v.fm)}), monoisotopic = ${M.toFixed(5)}${a.n>1?` × ${a.n} = ${(a.n*M).toFixed(5)}`:""}`,...st,`${a.sg>0?"−":"+"} ${a.z} electron${a.z>1?"s":""} = ${(a.z*ME).toFixed(6)}`,`Ion mass = ${ion.toFixed(5)}`,...(a.z>1?[`m/z = ${ion.toFixed(5)} ÷ ${a.z} = ${mz.toFixed(5)}`]:[])]}},
   fm:"m/z = (n × M ± adduct atoms ∓ electrons) ÷ charge – monoisotopic masses",
-  nt:"Enter the neutral formula of M, not the ion. Monoisotopic masses of ¹H, ¹²C, ¹⁴N, ¹⁶O, ¹⁹F, ²³Na, ³¹P, ³²S, ³⁵Cl, ³⁹K, ⁷⁹Br and ¹²⁷I are from NIST; the electron mass (0.000549) is CODATA 2022. A positive ion has lost electrons and a negative ion has gained them, so the electron mass is subtracted or added."},
+  nt:"Enter the neutral formula of M, not the ion. Monoisotopic masses are from NIST, for H, B, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Fe, Cu, Zn, As, Se, Br and I (¹H, ¹¹B, ¹²C, ¹⁴N, ¹⁶O, ¹⁹F, ²³Na, ²⁴Mg, ²⁷Al, ²⁸Si, ³¹P, ³²S, ³⁵Cl, ³⁹K, ⁴⁰Ca, ⁵⁶Fe, ⁶³Cu, ⁶⁴Zn, ⁷⁵As, ⁸⁰Se, ⁷⁹Br, ¹²⁷I); other elements are not supported; the electron mass (0.000549) is CODATA 2022. A positive ion has lost electrons and a negative ion has gained them, so the electron mass is subtracted or added."},
  {id:"masserr",ic:"c_ppm",sn:"Mass error (ppm)",sd:"Observed vs calculated m/z",g:"Mass spectrometry",n:"Mass error (ppm)",d:"How far a measured m/z is from its calculated value.",
   f:[["th","Calculated (theoretical) m/z"],["ob","Observed (measured) m/z"]],
   c:v=>{if(v.th<=0||v.ob<=0)return "Enter both m/z values.";const d=v.ob-v.th,ppm=d/v.th*1e6,sg=x=>(+x>0?"+":"")+String(x).replace("-","−");
    return {r:`Mass error = <b>${sg(ppm.toFixed(2))} ppm</b>`,s:[`Δm = ${v.ob} − ${v.th} = ${sg(d.toFixed(5))} (${sg((d*1000).toFixed(2))} mDa)`,`ppm = Δm ÷ calculated m/z × 10⁶ = ${sg(ppm.toFixed(2))} ppm`,ppm===0?"No difference.":ppm>0?"Positive: the measured m/z is higher than calculated.":"Negative: the measured m/z is lower than calculated."]}},
   fm:"Mass error (ppm) = (observed m/z − calculated m/z) ÷ calculated m/z × 10⁶",
-  nt:"Keep the sign when you report it. The acceptable error depends on the instrument and on the journal or method you follow. Use “Exact mass (m/z)” to get the calculated value."}
+  nt:"Keep the sign when you report it. The acceptable error depends on the instrument and on the journal or method you follow. Use “Exact mass (m/z)” to get the calculated value. Compare values from the same adduct and the same charge state. Typical acceptance is ≤ 5 ppm on a TOF or Orbitrap and ≤ 2 ppm on FT-ICR."},
+ {id:"rdbe",ic:"c_mm",sn:"RDBE",sd:"Rings + double bonds",g:"Mass spectrometry",n:"Degrees of unsaturation (RDBE)",d:"Rings plus double bonds from a molecular formula, with the nitrogen rule.",
+  f:[["fm","Molecular formula",null,{t:"text",ph:"e.g. C15H10O7"}]],
+  c:v=>{const p=parseFormula(v.fm);if(p.err)return p.err;const n=e=>p.tot[e]||0,C=n("C"),H=n("H"),N=n("N"),X=n("F")+n("Cl")+n("Br")+n("I");
+   const R=C-(H+X)/2+N/2+1;if(R<0)return "Check the formula: RDBE cannot be negative.";const fr=x=>Number.isInteger(x)?String(x):x.toFixed(2);
+   const NM={C:12,H:1,N:14,O:16,S:32,P:31,F:19,Cl:35,Br:79,I:127,Na:23,K:39,Mg:24,Si:28,Ca:40,Fe:56,Cu:63,Zn:64,B:11,Se:80,Al:27,As:75},miss=p.order.filter(e=>!(e in NM));let nr,ns;
+   if(miss.length)nr=`Nitrogen rule not shown: no mass number for ${miss.join(", ")}.`;
+   else{const nm=p.order.reduce((t,e)=>t+NM[e]*p.tot[e],0);ns=`Nominal mass = ${p.order.map(e=>`${p.tot[e]} × ${NM[e]}`).join(" + ")} = ${nm}`;nr=nm%2?"Odd nominal mass: an odd number of nitrogen atoms (nitrogen rule).":"Even nominal mass: an even number of nitrogen atoms (nitrogen rule)."}
+   return {r:`RDBE = <b>${fr(R)}</b><span class="rnote">${nr}</span>`,
+    s:[`C = ${C}, H = ${H}, N = ${N}, X (F + Cl + Br + I) = ${X}`,`RDBE = ${C} − (${H} + ${X})/2 + ${N}/2 + 1 = ${fr(R)}`,...(Number.isInteger(R)?[]:["Half-integer value: an odd-electron species (radical) or an ion formula."]),...(ns?[ns]:[])]}},
+  fm:"RDBE = C − (H + X)/2 + N/2 + 1   (X = F + Cl + Br + I; O, S and P are ignored)",
+  nt:"Each ring or double bond counts 1; a triple bond counts 2 (benzene = 4). Enter the neutral molecule, not the ion. Elements other than C, H, N, O, S, P and the halogens are not counted, so the value is not valid for formulas with Si, B or metals. The nitrogen rule applies to neutral, even-electron molecules of these elements; the nominal mass here is the sum of integer mass numbers (C 12, H 1, N 14, O 16 …), not the rounded monoisotopic mass."}
 ];
 function tools(){setHeader("Calculators",true);navOn("tools");
  const groups=[...new Set(CALCS.map(c=>c.g))];

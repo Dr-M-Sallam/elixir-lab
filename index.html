@@ -88,7 +88,10 @@ label.f{display:block;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
 .star{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;display:none}
 .item.test{border-left:4px solid var(--pri)}
 .lbl{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:14px 2px 8px}
-.qlbl{color:#4b3a8f;border-left:3px solid #b9a6f0;padding-left:9px}
+.lbl-tests{color:#17607e;border-left:3px solid #93c2d4;padding-left:9px}
+.lbl-reag{color:#8a5a00;border-left:3px solid #e3bd72;padding-left:9px}
+.lbl-atlas{color:#157a57;border-left:3px solid #9bd0ba;padding-left:9px}
+.lbl-calc{color:#4b3a8f;border-left:3px solid #b9a6f0;padding-left:9px}
 .chip.lnk{display:inline-flex;align-items:center;gap:5px;text-align:left;background:var(--pri2);color:var(--pri);border:1px solid #cfe6dc;border-radius:8px;padding:4px 9px;font-size:13.5px;line-height:1.3;font-weight:600}.chip.lnk .ico{width:14px;height:14px;vertical-align:0}
 .mats{margin-top:10px;font-size:14.5px;color:var(--ink)}
 .res.pos{background:var(--pri2)}
@@ -1103,7 +1106,7 @@ function tsection(id){const s=tsec(id);if(!s)return testsHome();setHeader(s.n,tr
   app.querySelectorAll(".idrug").forEach(d=>d.ontoggle=()=>{if(d.open){sessionStorage.setItem("elx-idrug",d.dataset.n);app.querySelectorAll(".idrug").forEach(o=>{if(o!==d)o.open=false})}else if(sessionStorage.getItem("elx-idrug")===d.dataset.n)sessionStorage.removeItem("elx-idrug")});
   bind();return}
  const cats=[...new Set(ts.map(t=>t.cat||""))];
- const body=cats.length>1||cats[0]?cats.map((c,i)=>`${c?`<div class="lbl" id="cat${i}">${esc(c)} <small>${ts.filter(t=>(t.cat||"")===c).length}</small></div>`:""}${wrap(ts.filter(t=>(t.cat||"")===c).map(itemT).join(""))}`).join(""):wrap(ts.map(itemT).join(""));
+ const body=cats.length>1||cats[0]?cats.map((c,i)=>`${c?`<div class="lbl lbl-tests" id="cat${i}">${esc(c)} <small>${ts.filter(t=>(t.cat||"")===c).length}</small></div>`:""}${wrap(ts.filter(t=>(t.cat||"")===c).map(itemT).join(""))}`).join(""):wrap(ts.map(itemT).join(""));
  const jump=cats.length>2?`<div class="jump">${cats.map((c,i)=>`<button class="chip" data-cat="${i}">${esc(c||"Other")}</button>`).join("")}</div>`:"";
  app.innerHTML=`${s.d?`<div class="sechead"><p>${esc(s.d)}</p></div>`:""}${jump}${body}`;bind();
  app.querySelectorAll(".jump .chip").forEach(b=>b.onclick=()=>{const t=$("#cat"+b.dataset.cat);if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-$("header").offsetHeight-8,behavior:"smooth"})})}
@@ -1140,7 +1143,7 @@ function search(){setHeader("Search",true);navOn("search");
   ts=ts.map(x=>x[0]);rs=rs.map(x=>x[0]);as=as.map(x=>x[0]);xs=xs.map(x=>x[0]);
   const exact=!v||[...ts,...rs,...as,...xs].some(x=>SRCH.norm(JSON.stringify(x)).includes(SRCH.norm(v)));
   $("#res").innerHTML=(v&&!exact&&(ts.length||rs.length||as.length||xs.length)?`<p class="disc" style="margin:4px 4px 10px">No exact match for “${esc(v)}” – showing close matches.</p>`:"")
-   +(ts.length?`<div class="lbl">Tests (${ts.length})</div>${wrap(ts.map(itemT).join(""))}`:"")+(rs.length?`<div class="lbl">Reagents (${rs.length})</div>${wrap(rs.map(itemR).join(""))}`:"")+(as.length?`<div class="lbl">Atlas (${as.length})</div>${wrap(as.map(itemA).join(""))}`:"")+(xs.length?`<div class="lbl">Toxic plants (${xs.length})</div><div class="txgrid">${xs.map(toxCard).join("")}</div>`:"")+(!ts.length&&!rs.length&&!as.length&&!xs.length?`<div class="empty">Nothing found.</div>`:"");bind();txLoad($("#res"))};
+   +(ts.length?`<div class="lbl lbl-tests">Tests (${ts.length})</div>${wrap(ts.map(itemT).join(""))}`:"")+(rs.length?`<div class="lbl lbl-reag">Reagents (${rs.length})</div>${wrap(rs.map(itemR).join(""))}`:"")+(as.length?`<div class="lbl lbl-atlas">Atlas (${as.length})</div>${wrap(as.map(itemA).join(""))}`:"")+(xs.length?`<div class="lbl lbl-atlas">Toxic plants (${xs.length})</div><div class="txgrid">${xs.map(toxCard).join("")}</div>`:"")+(!ts.length&&!rs.length&&!as.length&&!xs.length?`<div class="empty">Nothing found.</div>`:"");bind();txLoad($("#res"))};
  q.oninput=run;run();setTimeout(()=>q.focus(),50)}
 function saved(){setHeader("Saved",true);navOn("saved");
  const h=store.fav.map(k=>k.startsWith("t:")?(tById(k.slice(2))?itemT(tById(k.slice(2))):""):k.startsWith("a:")?(aById(k.slice(2))?itemA(aById(k.slice(2))):""):(byId(k)?itemR(byId(k)):"")).join("");
@@ -1482,7 +1485,7 @@ function secItems(id){const S=asec(id),it=A.filter(a=>a.s===id);if(((S||{}).g)!=
  const cats=[...new Set(it.map(a=>a.cat||""))];return cats.flatMap(c=>it.filter(a=>(a.cat||"")===c).sort((x,y)=>((+x.ord||999)-(+y.ord||999))||x.n.localeCompare(y.n)))}
 function asection(id){const s=asec(id);if(!s)return atlasHome();setHeader(s.n,true);navOn("atlas");
  const items=secItems(id),cats=[...new Set(items.map(a=>a.cat||""))];
- const body=cats.length>1||cats[0]?cats.map((c,i)=>`${c?`<div class="lbl" id="cat${i}">${esc(c)} <small>${items.filter(a=>(a.cat||"")===c).length}</small></div>`:""}${wrap(items.filter(a=>(a.cat||"")===c).map(itemA).join(""))}`).join(""):wrap(items.map(itemA).join(""));
+ const body=cats.length>1||cats[0]?cats.map((c,i)=>`${c?`<div class="lbl lbl-atlas" id="cat${i}">${esc(c)} <small>${items.filter(a=>(a.cat||"")===c).length}</small></div>`:""}${wrap(items.filter(a=>(a.cat||"")===c).map(itemA).join(""))}`).join(""):wrap(items.map(itemA).join(""));
  const jump=cats.length>2?`<div class="jump">${cats.map((c,i)=>`<button class="chip" data-cat="${i}">${esc(c||"Other")}</button>`).join("")}</div>`:"";
  app.innerHTML=`${s.d?`<div class="sechead"><p>${esc(s.d)}</p></div>`:""}${jump}${body}`;bind();
  app.querySelectorAll(".jump .chip").forEach(b=>b.onclick=()=>{const t=$("#cat"+b.dataset.cat);if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-$("header").offsetHeight-8,behavior:"smooth"})})}
@@ -1917,7 +1920,7 @@ function tools(){setHeader("Calculators",true);navOn("tools");
  const groups=[...new Set(CALCS.map(c=>c.g))];
  const tile=c=>`<div class="ctile" data-go="calc-${c.id}" role="button" tabindex="0">${c.ic?`<span class="cic">${ico(c.ic)}</span>`:""}<b>${esc(c.sn||c.n)}</b><span>${esc(c.sd||c.d)}</span></div>`;
  app.innerHTML=groups.map(g=>{const L=CALCS.filter(c=>c.g===g),sgs=[...new Set(L.map(c=>c.sg||""))];
-  return `<div class="lbl qlbl">${esc(g==="Quality control"?"Pharmacognosy – quality control":g)}</div>`+sgs.map(s=>`${s?`<div class="slbl">${esc(s)}</div>`:""}<div class="cgrid">${L.filter(c=>(c.sg||"")===s).map(tile).join("")}</div>`).join("")}).join("");bind()}
+  return `<div class="lbl lbl-calc">${esc(g==="Quality control"?"Pharmacognosy – quality control":g)}</div>`+sgs.map(s=>`${s?`<div class="slbl">${esc(s)}</div>`:""}<div class="cgrid">${L.filter(c=>(c.sg||"")===s).map(tile).join("")}</div>`).join("")}).join("");bind()}
 /* molar mass: IUPAC standard atomic weights (abridged) */
 const AW={H:1.008,He:4.0026,Li:6.94,Be:9.0122,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.180,Na:22.990,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,Ar:39.95,K:39.098,Ca:40.078,Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,Ga:69.723,Ge:72.630,As:74.922,Se:78.971,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,Nb:92.906,Mo:95.95,Ru:101.07,Rh:102.91,Pd:106.42,Ag:107.87,Cd:112.41,In:114.82,Sn:118.71,Sb:121.76,Te:127.60,I:126.90,Xe:131.29,Cs:132.91,Ba:137.33,La:138.91,Ce:140.12,Pr:140.91,Nd:144.24,Sm:150.36,Eu:151.96,Gd:157.25,Tb:158.93,Dy:162.50,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,Re:186.21,Os:190.23,Ir:192.22,Pt:195.08,Au:196.97,Hg:200.59,Tl:204.38,Pb:207.2,Bi:208.98,Th:232.04,Pa:231.04,U:238.03};
 function parseFormula(src){const s=String(src||"").replace(/\s+/g,"").replace(/[₀-₉]/g,d=>"₀₁₂₃₄₅₆₇₈₉".indexOf(d));if(!s)return {err:"Enter a formula."};

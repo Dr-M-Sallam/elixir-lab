@@ -208,6 +208,12 @@ nav button{flex:1;font-size:12.5px!important;gap:4px!important;color:#626f77!imp
 nav button i{width:52px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center}
 nav button i .ico{width:24px!important;height:24px!important}
 nav button.on{color:var(--pri)!important;font-weight:700}nav button.on i{background:#e3f2eb}
+nav button.on[data-go=""]{color:#17607e!important}
+nav button.on[data-go=""] i{background:#e5eef3}
+nav button.on[data-go="reagents"]{color:#8a5a00!important}
+nav button.on[data-go="reagents"] i{background:#f7efdf}
+nav button.on[data-go="atlas"]{color:#157a57!important}
+nav button.on[data-go="atlas"] i{background:#e3f2eb}
 nav button.on::after{display:none!important}
 .part .ico,.rs .gh .ico{color:var(--pri)}
 .gals{padding:12px 14px}.gal+.gal{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
@@ -488,8 +494,7 @@ details.mnote .mbody{margin-top:10px;font-size:14.5px;line-height:1.55;color:var
 
 /* header subtitle: full on phones from 360 px, short form on the narrowest screens */
 .hs-s{display:none}
-@media (max-width:379px){#hsub{font-size:12.4px}}
-@media (max-width:359px){#hsub .hs-l{display:none}#hsub .hs-s{display:inline}}
+@media (max-width:389px){#hsub .hs-l{display:none}#hsub .hs-s{display:inline}}
 /* wide screens: header, bottom nav and result bar keep full-width backgrounds, content lines up with the 720 px column */
 @media (min-width:760px){
  header,body.toplevel header,body.slim header{padding-left:calc((100% - 720px)/2 + 14px)!important;padding-right:calc((100% - 720px)/2 + 14px)!important}

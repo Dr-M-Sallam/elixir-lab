@@ -96,6 +96,17 @@ label.f{display:block;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
 .item.tcard .chev{color:#9aa7ae;flex:0 0 auto;display:flex}
 .item.tcard .chev .ico{width:18px;height:18px}
 .idrug[open] .item.tcard .chev{transform:none}
+.item.rcard{display:flex;align-items:flex-start;gap:11px;padding:11px 12px}
+.item.rcard .tx{flex:1;min-width:0}
+.item.rcard .tx b{font-size:15px;line-height:1.25;display:block}
+.item.rcard .tx .u{display:block;font-size:13px;line-height:1.35;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item.rcard .rbadge{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;color:#8a5a00;background:#f7efdf;margin-top:1px}
+.item.rcard .rbadge .ico{width:19px;height:19px;stroke-width:1.9}
+.item.rcard .hz{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#b3261e}
+.item.rcard .hz .ico{width:12px;height:12px;stroke-width:2.2}
+.item.rcard .hz.low{color:#5f6b72}
+.item.rcard .chev{color:#9aa7ae;flex:0 0 auto;display:flex;align-self:center}
+.item.rcard .chev .ico{width:18px;height:18px}
 .lbl{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:14px 2px 8px}
 .lbl-tests{color:#17607e;border-left:3px solid #93c2d4;padding-left:9px}
 .lbl-reag{color:#8a5a00;border-left:3px solid #e3bd72;padding-left:9px}
@@ -994,7 +1005,17 @@ function setHeader(t,back,key){if(slimOff){slimOff();slimOff=null}const top=!bac
  $("#back").style.display=back?"block":"none";$("#logo").style.display=top?"block":"none";
  const st=$("#star");if(key){st.style.display="block";st.innerHTML=ico("star",store.fav.includes(key)?"fill":"");st.onclick=()=>{const i=store.fav.indexOf(key);i<0?store.fav.push(key):store.fav.splice(i,1);save();st.innerHTML=ico("star",i<0?"fill":"");toast(i<0?"Saved":"Removed")}}else st.style.display="none"}
 function navOn(k){if(["tools","saved","about","more","backup"].includes(k))k="more";document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===k))}
-function itemR(r){return `<div class="item" data-go="r-${r.id}"><b>${esc(r.n)}</b><span>${esc(r.u)}</span></div>`}
+/* Display order only (most severe first), so the "+N" never hides the worst hazard. The data order is unchanged. */
+const HZ_ORDER=["Explosive","Very toxic","Toxic","Corrosive","Flammable","Oxidizer","Biohazard","Harmful","Irritant"];
+function hazLine(r){
+  const rank=x=>{const i=HZ_ORDER.indexOf(x);return i<0?HZ_ORDER.length:i};
+  const h=(r.h||[]).slice().sort((a,b)=>rank(a)-rank(b));
+  if(!h.length) return "";
+  const low=h.every(x=>/irritant|harmful/i.test(x));
+  const t=h.slice(0,2).join(" · ")+(h.length>2?" +"+(h.length-2):"");
+  return `<span class="hz${low?" low":""}">${ico("warn")}${esc(t)}</span>`;
+}
+function itemR(r){return `<div class="item rcard" data-go="r-${r.id}"><span class="rbadge">${ico("flask")}</span><div class="tx"><b>${esc(r.n)}</b><span class="u">${esc(r.u)}</span>${hazLine(r)}</div><span class="chev">${ico("chev")}</span></div>`}
 /* Tests whose result names more than one colour (series or several outcomes): colour set by hand, not a mistake – keep them. */
 const RESC_OVERRIDE={t_iod:"#1565c0",t_alk:"#607d8b",t_lb:"#607d8b",t_h2so4fl:"#607d8b",t_lead:"#607d8b"};
 function resColor(t){

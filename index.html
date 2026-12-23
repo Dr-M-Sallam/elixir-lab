@@ -213,6 +213,7 @@ body.toplevel #hdr{font-size:24px;font-weight:800;letter-spacing:.2px}
 .sic{flex:none;width:44px;height:44px;border-radius:12px;background:#d6ebe2;color:var(--pri);display:flex;align-items:center;justify-content:center}.sic .ico{width:22px;height:22px}
 .start>div,.mrow>div{flex:1;min-width:0}.chev{color:var(--pri);flex:none}.chev .ico{width:20px;height:20px}
 .ptitle{font-size:22px;margin:4px 0 2px;color:var(--ink);font-weight:800}.psub{margin:0 0 16px;color:var(--muted);font-size:15px}
+.ptitle+.grid,.ptitle+.mlist{margin-top:12px}
 .grid{gap:12px!important}
 .tile{min-height:128px!important;padding:16px!important;gap:6px!important;border:1.5px solid var(--line)!important;box-shadow:none!important;border-radius:16px!important}
 .trow{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
@@ -1050,14 +1051,14 @@ const plural=(n,w)=>n+" "+(n===1?w:(w==="entry"?"entries":w+"s"));
 function searchBar(ph){return `<div class="sbar" id="q" role="button" tabindex="0">${ico("search")}<span>${esc(ph)}</span></div>`}
 function home(){setHeader("Reagents",false);navOn("reagents");
  app.innerHTML=`${searchBar("Search reagents, tests & more")}
- <h2 class="ptitle">Reagents</h2><p class="psub">Choose a group to see how to prepare each reagent.</p>
+ <h2 class="ptitle">Reagents</h2>
  <div class="grid">${SECTIONS.map(s=>card("s-"+s.id,sico(s.ic),plural(R.filter(r=>r.s===s.id).length,"reagent"),s.n,s.d)).join("")}</div>`;
  bind();$("#q").onclick=()=>go("search")}
 function testsHome(){setHeader("Tests",false);navOn("");
  app.innerHTML=`${searchBar("Search tests, reagents & more")}
  
  <div class="quick">${[["tools","calc","Calculators"],["saved","star","Saved"]].map(([g,i,n])=>`<button class="qk" data-go="${g}"><span class="qi">${ico(i)}</span><b>${n}</b></button>`).join("")}</div>
- <h2 class="ptitle">Explore tests</h2><p class="psub">Choose a group to find your procedure.</p>
+ <h2 class="ptitle">Explore tests</h2>
  <div class="grid">${TSECS.map(s=>card("ts-"+s.id,sico(s.ic),plural(T.filter(t=>t.c===s.id).length,"test"),s.n,s.d)).join("")}</div>`;
  bind();$("#q").onclick=()=>go("search")}
 function startHere(){setHeader("Start here",true);navOn("");
@@ -1131,7 +1132,7 @@ function backup(){setHeader("Backup & restore",true);navOn("more");
      catch(x){b.disabled=false;b.textContent="Restore";toast("Restore failed – your data was not changed")}}})}}
 function more(){setHeader("More",false);navOn("more");
  const row=(go,ic,n,d)=>`<div class="mrow" data-go="${go}"><span class="sic">${ico(ic)}</span><div><b>${n}</b><small>${d}</small></div><span class="chev">${ico("chev")}</span></div>`;
- app.innerHTML=`<h2 class="ptitle">More</h2><p class="psub">Calculators, saved items and app info.</p>
+ app.innerHTML=`<h2 class="ptitle">More</h2>
  <div class="mlist">${row("tools","calc","Calculators","Ash, extractive, moisture, swelling, foaming, stomatal index…")}
  ${row("saved","star","Saved",plural(store.fav.length,"saved item"))}
  <div class="mrow" id="tipsrow"><span class="sic">${ico("bulb")}</span><div><b>Lab tips</b><small>Tap to read a tip · ${TIPS.length} tips</small></div><label class="tipsw" onclick="event.stopPropagation()"><input type="checkbox" id="tipon"${TIP.get().off?"":" checked"}><i></i></label></div>
@@ -1529,7 +1530,7 @@ function atlasHome(){setHeader("Atlas",false);navOn("atlas");
   return `<div class="mrow" data-go="ag-${g.id}"><span class="sic">${sico(g.ic,"atlas")}</span><div><b>${esc(g.n)}</b><small>${esc(g.d)} · ${plural(n,g.id==="morph"?"term":"entry")}</small></div><span class="chev">${ico("chev")}</span></div>`};
  const orphan=ASECS.filter(s=>!AGRPS.some(g=>g.id===s.g));
  app.innerHTML=`${searchBar("Search the atlas…")}
- <h2 class="ptitle">Atlas</h2><p class="psub">Plants, microscopy, terms and lab instruments.</p>
+ <h2 class="ptitle">Atlas</h2>
  <div class="mlist">${AGRPS.map(row).join("")}</div>
  ${window.TOXPLANTS&&TOXPLANTS.length?`<div class="mlist" style="margin-top:10px"><div class="mrow" data-go="tox"><span class="sic txs">${TOXI.P}</span><div><b>Toxic plants</b><small>${plural(TOXPLANTS.length,"plant")} · identification, not treatment</small></div><span class="chev">${ico("chev")}</span></div></div>`:""}
  ${orphan.length?`<div class="grid" style="margin-top:12px">${orphan.map(s=>card("as-"+s.id,sico(s.ic,"atlas"),plural(A.filter(a=>a.s===s.id).length,"entry"),s.n,s.d)).join("")}</div>`:""}`;

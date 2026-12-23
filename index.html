@@ -1056,7 +1056,7 @@ function home(){setHeader("Reagents",false);navOn("reagents");
 function testsHome(){setHeader("Tests",false);navOn("");
  app.innerHTML=`${searchBar("Search tests, reagents & more")}
  
- <div class="quick">${[["tools","calc","Calculators"],["saved","star","Saved"],["ag-micro","microscope","Microscopy"],["ag-inst","flask","Instruments"]].map(([g,i,n])=>`<button class="qk" data-go="${g}"><span class="qi">${ico(i)}</span><b>${n}</b></button>`).join("")}</div>
+ <div class="quick">${[["tools","calc","Calculators"],["saved","star","Saved"]].map(([g,i,n])=>`<button class="qk" data-go="${g}"><span class="qi">${ico(i)}</span><b>${n}</b></button>`).join("")}</div>
  <h2 class="ptitle">Explore tests</h2><p class="psub">Choose a group to find your procedure.</p>
  <div class="grid">${TSECS.map(s=>card("ts-"+s.id,sico(s.ic),plural(T.filter(t=>t.c===s.id).length,"test"),s.n,s.d)).join("")}</div>`;
  bind();$("#q").onclick=()=>go("search")}

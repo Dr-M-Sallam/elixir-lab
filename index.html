@@ -1452,7 +1452,7 @@ const shById=id=>store.sheets.find(s=>s.id===id);
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 const liveT=s=>s.tests.filter(t=>tById(t));
 
-function modal(html,onReady){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="sheetbox">${html}</div>`;document.body.appendChild(m);
+function modal(html,onReady){const m=document.createElement("div");m.className="modal";m.dataset.h=location.hash;m.innerHTML=`<div class="sheetbox">${html}</div>`;document.body.appendChild(m);
  m.onclick=e=>{if(e.target===m)m.remove()};onReady&&onReady(m,()=>m.remove());return m}
 function confirmBox(msg,ok,label){modal(`<p style="margin:0 0 14px">${esc(msg)}</p><div class="btnrow"><button class="btn" id="mc">Cancel</button><button class="btn danger" id="mo">${esc(label||"Delete")}</button></div>`,(m,close)=>{m.querySelector("#mc").onclick=close;m.querySelector("#mo").onclick=()=>{close();ok()}})}
 
@@ -2590,7 +2590,8 @@ function route(){document.body.classList.remove("trainer");try{SRES.off()}catch(
  if(h.startsWith("ts-"))return tsection(h.slice(3));if(h.startsWith("s-"))return section(h.slice(2));
  if(h.startsWith("r-"))return reagent(h.slice(2));if(h.startsWith("t-"))return test(h.slice(2));home()}
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
-window.addEventListener("hashchange",route);
+/* a popup belongs to the page it was opened on: leaving that page (e.g. phone Back) closes it */
+window.addEventListener("hashchange",()=>{document.querySelectorAll(".modal").forEach(m=>{if(m.dataset.h!==location.hash)m.remove()});route()});
 new MutationObserver(()=>hydrate(app)).observe(app,{childList:true,subtree:true});
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".pimg,.thumb,.zoomwrap"))e.preventDefault()});
 document.addEventListener("dragstart",e=>{if(e.target.tagName==="IMG")e.preventDefault()});

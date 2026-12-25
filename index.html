@@ -111,6 +111,14 @@ label.f{display:block;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
 .item.rcard .hz.low{color:#5f6b72}
 .item.rcard .chev{color:#9aa7ae;flex:0 0 auto;display:flex;align-self:center}
 .item.rcard .chev .ico{width:18px;height:18px}
+.stbox{display:flex;align-items:center;gap:16px}
+.stsvg{width:100%;height:auto;display:block}
+.stbox .stsvg{flex:0 1 190px;min-width:0}
+.stleg{flex:1 0 116px;display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.25}
+.stleg span{display:flex;align-items:center;gap:7px}
+.stleg i{flex:0 0 14px;height:14px;box-sizing:border-box;border-radius:4px;border:2px solid #9dbdb0;background:#f3f8f6}
+.stleg i.g{background:#8fcbb0;border-color:#157a57}.stleg i.p{background:#173340;border-color:#173340}.stleg i.s{background:#f6e3b4;border-color:#8a5a00}
+.stnote{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 .lbl{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:14px 2px 8px}
 .lbl-tests{color:#17607e;border-left:3px solid #93c2d4;padding-left:9px}
 .lbl-reag{color:#8a5a00;border-left:3px solid #e3bd72;padding-left:9px}
@@ -1528,7 +1536,7 @@ function toxN(a){const t=a&&a.tox;if(t!=="P"&&t!=="C")return "";const r=t==="P";
  const m=note.match(/^([^.;:()]{1,40})\.\s+([\s\S]+)$/);
  if(m&&m[1].trim().split(/\s+/).length<=4&&TOXPART.test(m[1])){pp=m[1].trim().toLowerCase();note=m[2].trim()}
  return `<div class="toxnote ${r?"r":"y"}" role="note">${TOXI[t]}<div><b>${r?"Poisonous":"Caution"}${pp?` — ${esc(pp)}`:""}.</b> ${note?esc(note):`<span class="toxmiss">No reason recorded yet – add it in the “Toxicity note” column of the Atlas sheet.</span>`}</div></div>`}
-function itemA(a){if(((asec(a.s)||{}).g)==="morph"){const cr=(a.cmp||[]).filter(x=>!String(x).trim().startsWith("#")),r=String((a.id==="mo_sym"?cr[0]:cr[1])||cr[0]||"").split("|");return `<div class="item atl" data-go="a-${a.id}"><span class="thumb mthumb">${mDraw((r[3]||"").trim())}</span><div><b>${esc(a.n)}</b><span>${esc(a.ex)}</span></div></div>`}const f=(a.img||[])[0];return `<div class="item atl" data-go="a-${a.id}"><span class="thumb">${ico(((asec(a.s)||{}).g||"micro")==="micro"?"microscope":((asec(a.s)||{}).g==="inst"?"flask":"image"))}${f?`<span class="tbg" data-src="${esc(encodeURI(imgSrc(f)))}"></span>`:""}</span><div><b>${esc(a.n)}${toxB(a)}</b>${a.ar?`<span class="iar" lang="ar">${esc(a.ar)}</span>`:""}<span>${esc(a.ex)}</span></div></div>`}
+function itemA(a){if(((asec(a.s)||{}).g)==="morph"){const cr=(a.cmp||[]).filter(x=>!String(x).trim().startsWith("#")),r=String((a.id==="mo_sym"?cr[0]:cr[1])||cr[0]||"").split("|");return `<div class="item atl" data-go="a-${a.id}"><span class="thumb mthumb">${mDraw((r[3]||"").trim())}</span><div><b>${esc(a.n)}</b><span>${esc(a.ex)}</span></div></div>`}const f=(a.img||[])[0];return `<div class="item atl" data-go="a-${a.id}"><span class="thumb${STD[a.id]?" stth":""}">${STD[a.id]?stDraw(a.id):ico(((asec(a.s)||{}).g||"micro")==="micro"?"microscope":((asec(a.s)||{}).g==="inst"?"flask":"image"))}${f?`<span class="tbg" data-src="${esc(encodeURI(imgSrc(f)))}"></span>`:""}</span><div><b>${esc(a.n)}${toxB(a)}</b>${a.ar?`<span class="iar" lang="ar">${esc(a.ar)}</span>`:""}<span>${esc(a.ex)}</span></div></div>`}
 const agrp=id=>AGRPS.find(g=>g.id===id);
 function atlasHome(){setHeader("Atlas",false);navOn("atlas");
  const row=g=>{const ss=ASECS.filter(s=>s.g===g.id),n=A.filter(a=>ss.some(s=>s.id===a.s)).length;
@@ -1831,6 +1839,25 @@ function instItem(a,S){setHeader(S.n,true,"a:"+a.id);navOn("atlas");
  ${a.rel&&a.rel.length?`<div class="card"><h3 class="ph3">Related tests, calculators & instruments</h3><div class="chips">${a.rel.map(linkChip).join("")}</div></div>`:""}
  ${pv||nx?`<div class="pnav">${pv?`<button class="pn" data-go="a-${pv.id}"><small>‹ Previous</small><b>${esc(pv.n)}</b></button>`:"<span></span>"}${nx?`<button class="pn nx" data-go="a-${nx.id}"><small>Next ›</small><b>${esc(nx.n)}</b></button>`:"<span></span>"}</div>`:""}`;
  bind();zoomable();phDots();chkPh();slimHead(a.n,"")}
+/* Stomata diagrams: schematic surface views, pore drawn vertically */
+const STD={a_anomo:{w:[18,75,128,190,248,312]},
+a_aniso:{s:[[-40,46,58,58],[46,186,58,58],[186,320,58,58]],o:17,w:[4,62,112,158,215,262,305]},
+a_dia:{s:[[0,180,52,62],[180,360,52,62]],w:[28,72,118,158,205,250,292,335]},
+a_para:{s:[[-90,90,47,43],[90,270,47,43]],w:[22,65,115,160,200,248,295,338]},
+a_actino:{s:[...Array(9)].map((_,i)=>[i*40+10,i*40+50,60,66]),w:[30,82,125,170,212,258,300,345]}};
+function stDraw(id,label){const D=STD[id];if(!D)return "";
+ const P=(a,rx,ry)=>{const t=a*Math.PI/180;return [100+rx*Math.cos(t),100-ry*Math.sin(t)]},n=p=>p.map(v=>v.toFixed(1)).join(" ");
+ const wall=(a,i)=>{const t=a*Math.PI/180,k=[];for(let r=15;r<=150;r+=5){const o=5*Math.sin(r/9+i*1.7);k.push(n([100+r*Math.cos(t)-o*Math.sin(t),100-r*Math.sin(t)-o*Math.cos(t)]))}return `<path d="M${k.join("L")}"/>`};
+ const cell=([a,b,rx,ry])=>{const k=[],m=b-a;for(let i=0;i<=30;i++){const u=i/30,e=Math.pow(Math.sin(Math.PI*u),.35),q=(m>100?.93:.84)+(m>100?.07:.16)*e;if(D.o){const t=(a+m*u)*Math.PI/180,R=(Math.sqrt(rx*rx-D.o*D.o*Math.sin(t)**2)-D.o*Math.cos(t))*(.95+.05*e);k.push(n(P(a+m*u,R,R)))}else k.push(n(P(a+m*u,rx*q,ry*q)))}return `<path d="M100 100L${k.join("L")}Z"/>`};
+ const g=s=>`<path d="M100 67C${100+s*30} 64 ${100+s*30} 136 100 133C${100+s*2} 128 ${100+s*7} 116 ${100+s*7} 100S${100+s*2} 72 100 67Z"/>`;
+ const dots=s=>[[15,84],[18,97],[17,110],[12,121]].map(([x,y])=>`<circle cx="${100+s*x}" cy="${y}" r="2"/>`).join("");
+ return `<svg viewBox="${label?"0 0 200 200":"30 30 140 140"}" class="stsvg" ${label?`role="img" aria-label="${esc(label)}"`:`aria-hidden="true"`}><defs><clipPath id="${label?"stc":"stt"}-${id}"><rect x="3" y="3" width="194" height="194" rx="16"/></clipPath></defs>
+ <g clip-path="url(#${label?"stc":"stt"}-${id})" stroke-linejoin="round"><rect width="200" height="200" fill="#f3f8f6"/><g fill="none" stroke="#9dbdb0" stroke-width="1.8">${D.w.map(wall).join("")}</g>
+ <g fill="#f6e3b4" stroke="#8a5a00" stroke-width="2">${(D.s||[]).map(cell).join("")}</g>
+ <ellipse cx="100" cy="100" rx="8" ry="32" fill="#173340"/><g fill="#8fcbb0" stroke="#157a57" stroke-width="2.2">${g(1)}${g(-1)}</g><g fill="#157a57">${dots(1)}${dots(-1)}</g></g>
+ <rect x="3" y="3" width="194" height="194" rx="16" fill="none" stroke="#cfdcd7" stroke-width="1.5"/></svg>`}
+function stCard(a){if(!STD[a.id])return "";
+ return `<div class="card sc" id="stcard">${ahd("microscope","Diagram")}<div class="stbox">${stDraw(a.id,"Diagram of "+a.n)}<div class="stleg"><span><i class="g"></i>Guard cells</span><span><i class="p"></i>Pore</span>${STD[a.id].s?`<span><i class="s"></i>Subsidiary cells</span>`:""}<span><i class="e"></i>Epidermal cells</span></div></div><p class="stnote">Schematic surface view, not to scale.</p></div>`}
 function atlasItem(id){const a=aById(id);if(!a)return atlasHome();const S=asec(a.s);if(S&&S.g==="inst")return instItem(a,S);if(S&&S.g==="morph")return morphItem(a,S);setHeader(S?S.n:"Atlas",true,"a:"+id);navOn("atlas");
  const micro=((S||{}).g||"micro")==="micro",org=!micro&&a.s!=="unorg";
  const users=micro?A.filter(x=>x.id!==a.id&&(x.rel||[]).includes(a.id)):[];
@@ -1848,6 +1875,7 @@ function atlasItem(id){const a=aById(id);if(!a)return atlasHome();const S=asec(a
  ${facts.length?`<div class="facts" style="grid-template-columns:repeat(${facts.length},1fr)">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("")}</div>`:""}
  ${cls.length?`<div class="fact clsbox"><small>Main constituents</small><div class="clschips">${cls.map(([n,g])=>`<button class="clschip"${g?` data-go="${g}"`:""}>${esc(n)}</button>`).join("")}</div></div>`:""}
  ${photos}
+ ${stCard(a)}
  ${a.ex?`<div class="card sc">${ahd("book",micro?"Found in":"Source")}${esc(a.ex)}</div>`:""}
  <div class="card sc">${ahd(micro?"microscope":"leaf",micro?"Key features":"Macroscopic features",a.sz?`<span class="szchip">${esc(a.sz)}</span>`:"")}${bl(a.f||[])}</div>
  ${has("micro")?`<div class="card sc">${ahd("microscope","Microscopy")}${bl(a.micro)}</div>`:""}
@@ -1871,7 +1899,7 @@ function phDots(){app.querySelectorAll(".phgrid.swipe").forEach(g=>{const n=()=>
   g.addEventListener("scroll",draw,{passive:true});draw();setTimeout(draw,1500)})}
 function chkPh(){document.querySelectorAll(".gal").forEach(g=>{const has=!!g.querySelector(".pimg");g.querySelector(".phline").style.display=has?"none":"flex";g.querySelector(".rimgs").style.display=has?"flex":"none"});
  document.querySelectorAll(".ptabs").forEach(c=>{const panes=[...c.querySelectorAll(".tpane")],full=panes.filter(p=>p.querySelector(".pimg"));
-  if(!full.length){panes.forEach((p,i)=>p.classList.toggle("on",!i));c.querySelectorAll(".tab").forEach(t=>t.style.display="none");c.classList.add("nophoto");return}
+  if(!full.length){panes.forEach((p,i)=>p.classList.toggle("on",!i));c.querySelectorAll(".tab").forEach(t=>t.style.display="none");c.classList.add("nophoto");const sd=document.getElementById("stcard");if(sd)c.before(sd);return}
   c.querySelectorAll(".tab").forEach(t=>{t.style.display=full.some(p=>p.dataset.pane===t.dataset.tab)?"":"none"});
   const tb=c.querySelector(".tabs");if(tb)tb.style.display="";
   const on=c.querySelector(".tpane.on");if(!on||!on.querySelector(".pimg")){panes.forEach(p=>p.classList.toggle("on",p===full[0]));c.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===full[0].dataset.pane))}})}

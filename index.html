@@ -118,6 +118,7 @@ label.f{display:block;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
 .stleg span{display:flex;align-items:center;gap:7px}
 .stleg i{flex:0 0 14px;height:14px;box-sizing:border-box;border-radius:4px;border:2px solid #9dbdb0;background:#f3f8f6}
 .stleg i.g{background:#8fcbb0;border-color:#157a57}.stleg i.p{background:#173340;border-color:#173340}.stleg i.s{background:#f6e3b4;border-color:#8a5a00}
+[role="button"]:focus-visible,[role="checkbox"]:focus-visible{outline:3px solid #17607e;outline-offset:2px}
 .stnote{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 .lbl{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:14px 2px 8px}
 .lbl-tests{color:#17607e;border-left:3px solid #93c2d4;padding-left:9px}
@@ -1059,8 +1060,10 @@ const NEWB={k:"elx-seen",m:null,
   s=Math.max(s,rel);return s>0&&Date.now()-s<NEWDAYS*864e5},
  mark(root){this.sync();root.querySelectorAll(".tile[data-go],.mrow[data-go],#tipsrow").forEach(e=>{const k=e.id==="tipsrow"?"tips":e.dataset.go,b=e.querySelector("b");
   if(b&&!b.querySelector(".newb")&&this.is(k))b.insertAdjacentHTML("beforeend",'<span class="newb in">NEW</span>')})}};
-function bind(){app.querySelectorAll("[data-go]").forEach(e=>e.onclick=()=>go(e.dataset.go));try{NEWB.mark(app)}catch(e){}}
+function bind(){app.querySelectorAll("[data-go]").forEach(e=>{e.onclick=()=>go(e.dataset.go);if(e.tagName!=="BUTTON"&&e.tagName!=="TD"){if(!e.hasAttribute("role"))e.setAttribute("role","button");e.tabIndex=0}});try{NEWB.mark(app)}catch(e){}}
 
+/* cards and steps are not real buttons: let a keyboard or switch device press them too */
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target;if(t&&t.matches&&t.matches('[role="button"]:not(button),[role="checkbox"]:not(input)')){e.preventDefault();t.click()}});
 function card(go,icn,count,name,desc){return `<div class="tile" data-go="${go}"><div class="trow"><span class="ic">${icn}</span><span class="cnt">${count}</span></div><b>${esc(name)}</b>${desc?`<small>${esc(desc)}</small>`:""}</div>`}
 const plural=(n,w)=>n+" "+(n===1?w:(w==="entry"?"entries":w+"s"));
 function searchBar(ph){return `<div class="sbar" id="q" role="button" tabindex="0">${ico("search")}<span>${esc(ph)}</span></div>`}
@@ -1220,8 +1223,8 @@ function search(){setHeader("Search",true);navOn("search");
   if(!v){$("#res").innerHTML=searchIdle();bind();return}
   let ts=pick(T,t=>[t.n+" "+(CL[t.id]||""),t.aim+" "+t.pos+" "+t.pr.join(" ")]);
   let rs=pick(R,r=>[r.n+" "+r.a,r.u+" "+r.r+" "+r.p.map(p=>p.i.map(i=>i[0]).join(" ")).join(" ")]);
-  let as=pick(A,a=>[a.n+" "+(a.lat||"")+" "+(a.en||"")+" "+(a.ar||""),a.ex+" "+(a.fam||"")+" "+a.f.join(" ")+" "+(asec(a.s)||{}).n]);
-  let xs=window.TOXPLANTS?pick(txSorted(),p=>[p.en+" "+p.ar+" "+p.lat,p.fam]):[];
+  let as=pick(A,a=>[a.n+" "+(a.lat||"")+" "+(a.en||"")+" "+(a.ar||""),a.ex+" "+(a.fam||"")+" "+a.f.join(" ")+" "+(a.cn||[]).join(" ")+" "+(a.cls||[]).join(" ")+" "+(asec(a.s)||{}).n]);
+  let xs=window.TOXPLANTS?pick(txSorted(),p=>[p.en+" "+p.ar+" "+p.lat,p.fam+" "+(p.toxp||"")]):[];
   /* weak matches (a typo matched somewhere in the text only) are dropped when better matches exist */
   const best=Math.max(0,...[...ts,...rs,...as,...xs].map(x=>x[1]));if(best>=5){const k=x=>x[1]>=5;ts=ts.filter(k);rs=rs.filter(k);as=as.filter(k);xs=xs.filter(k)}
   ts=ts.map(x=>x[0]);rs=rs.map(x=>x[0]);as=as.map(x=>x[0]);xs=xs.map(x=>x[0]);
@@ -1302,7 +1305,7 @@ function resImgs(list,cap){return list&&list.length?`<div class="rimgs">${list.m
 function zoomable(){app.querySelectorAll(".rimgs .pimg").forEach(w=>w.onclick=()=>{if(!w.dataset.url)return;modal(`<div class="zoombg" style="background-image:url('${w.dataset.url}')"></div><p class="aka" style="margin:10px 0 12px;text-align:center">${esc(w.dataset.cap||"")}</p><button class="btn wide" id="zc">Close</button>`,(m,close)=>{m.querySelector("#zc").onclick=close;m.querySelector(".zoombg").onclick=close})})}
 function tickable(){app.querySelectorAll("ol.steps").forEach(ol=>{const li=[...ol.children],n=ol.parentElement.querySelector(".stepn");
  const upd=()=>{if(!n)return;const d=li.filter(x=>x.classList.contains("done")).length;n.textContent=d+" / "+li.length;n.setAttribute("aria-label",d+" of "+li.length+" steps done");n.classList.toggle("all",d===li.length)};
- li.forEach(x=>x.onclick=()=>{x.classList.toggle("done");upd()});upd()})}
+ ol.setAttribute("role","group");ol.setAttribute("aria-label","Steps");li.forEach(x=>{x.setAttribute("role","checkbox");x.setAttribute("aria-checked","false");x.tabIndex=0;x.onclick=()=>{x.setAttribute("aria-checked",String(x.classList.toggle("done")));upd()}});upd()})}
 /* Batch scaling. Only structured preparation quantities scale: the numeric Amount of an ingredient row, and the
    step quantities in r.mq that a step refers to with {qN}. A step refers to ingredient row N with {iN}.
    Numbers typed as plain text in a step (concentrations, %, mol/L, times, temperatures, pH, ratios) are never touched.
@@ -1330,6 +1333,7 @@ function about(){setHeader("About",true);navOn("about");
  app.innerHTML=`<div class="card"><img class="brandlogo" src="${$("#logo").src}" alt="Elixir"><h3 style="text-align:center">EliXiR Lab</h3>A pocket guide to preparing and using reagents in pharmacognosy and phytochemistry practical work: microscopy, phytochemical screening and TLC detection.<br><br>
  <b>How to use:</b><br>• <b>Reagents</b> tab: how to prepare each reagent. Scale with ×¼ … ×5 or type a volume in mL.<br>• <b>Results</b> tab: record +/– results for several samples and copy the table.<br>• <b>Tests</b> tab: full procedures with sample, steps, positive/negative results, controls and precautions. “Prepare first” links take you to the reagents needed.<br>• Tap steps to tick them off at the bench.<br>• ${ico("star")} saves a reagent or test.<br>• Copy → paste into WhatsApp, notes or a lab sheet.</div>
  <div class="card safety"><h3>${ico("warn")} Safety first</h3>Wear a lab coat, gloves and goggles. Use a fume hood for concentrated acids, ammonia, chloroform, pyridine, bromine and spray reagents. Always add acid to water. Collect mercury, lead, bismuth and platinum waste separately.</div>
+ <div class="card"><h3>${ico("book")} References</h3><ul class="pc refs"><li>Evans, W. C. <i>Trease and Evans’ Pharmacognosy</i>.</li><li>Balbaa, S. I. (1986). <i>Chemistry of Crude Drugs: Laboratory Manual</i>. Faculty of Pharmacy, Cairo University.</li><li>Jackson, B. P., &amp; Snowdon, D. W. (1990). <i>Atlas of Microscopy of Medicinal Plants, Culinary Herbs and Spices</i>. Belhaven Press.</li></ul></div>
  ${contentCard()}
  <p class="disc">App version: ${APP_BUILD}</p>
  ${/github\.io$/.test(location.hostname)?`<p class="disc"><a href="privacy.html" style="color:var(--pri)">Privacy policy</a></p>`:""}

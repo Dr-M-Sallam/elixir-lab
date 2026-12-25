@@ -1,8 +1,16 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Microscope trainer - Elixir Lab (prototype)</title>
+<script>
+/* same rules as THEME in index.html: light unless "dark", or "system" on a dark phone */
+(function(){var mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+ function apply(){var t="light";try{t=localStorage.getItem("elx-theme")}catch(e){}
+  var d=t==="dark"||t==="system"&&!!(mq&&mq.matches),r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":""}
+ apply();if(mq){mq.addEventListener?mq.addEventListener("change",apply):mq.addListener&&mq.addListener(apply)}
+ addEventListener("storage",apply);document.addEventListener("visibilitychange",apply)})();
+</script>
 <style>
-:root{--g:#1f6b4a;--gd:#124a33;--gold:#c9a227;--ink:#1c2b24}
+:root{--warn:#b3261e;--g:#1f6b4a;--gd:#124a33;--gold:#c9a227;--ink:#1c2b24}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#f4f8f5;color:var(--ink)}
 header{background:#142b39;color:#fff;padding:12px 16px;border-bottom:3px solid #f0b938}
@@ -24,6 +32,16 @@ main{max-width:480px;margin:auto;padding:10px}
 #info h3{margin:2px 0 4px;color:var(--g);font-size:16px}#info p{margin:0;font-size:14px;line-height:1.4}
 #reset{font:inherit;font-size:14px;border-radius:10px;background:#fff;color:var(--g);border:1px solid var(--g);height:34px;padding:0 14px}
 .cap{font-size:11.5px;color:#55665d;text-align:center;margin-top:2px}
+/* dark theme: page only. The microscope and the eyepiece view keep their real colours, on a light panel so the dark parts stay visible */
+html.dark{--g:#4fbf93;--gd:#4fbf93;--warn:#ff9a8f;--ink:#e6edf0}
+html.dark body{background:#0f1a21;color:#e6edf0}
+html.dark header{background:#0b151b}
+html.dark .card{background:#182730;border:1px solid #2b3d47;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+html.dark #info{border-left:5px solid var(--gold)}
+html.dark .bar{background:#2b3d47}
+html.dark .hint,html.dark .cap{color:#9db0b9}
+html.dark #reset{background:transparent;border-color:#386b55}
+html.dark #scope{background:#f3f8f6;border-radius:12px}
 </style></head><body>
 <header><b>Microscope trainer</b><small>Tap a part to learn it. Drag the knobs to focus.</small></header>
 <main>
@@ -78,7 +96,7 @@ function update(){
  else if(d<=1.5) m='In focus! Well done.';
  else if(d<=8) m='Almost. Use the fine knob.';
  else m='Blurry. Use the coarse knob first.';
- $('msg').textContent=m; $('msg').style.color=off<=CLOSE?'#b3261e':'';
+ $('msg').textContent=m; $('msg').style.color=off<=CLOSE?'var(--warn)':'';
 }
 const ang={coarse:0,fine:0}, CEN={coarse:[525.5,547],fine:[410.5,777.5]}, SENS={coarse:.35,fine:.06};
 function rot(k){$('r'+k).setAttribute('transform','rotate('+ang[k]+' '+CEN[k][0]+' '+CEN[k][1]+')');}

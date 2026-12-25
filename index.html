@@ -287,6 +287,8 @@ nav button.on::after{display:none!important}
 .ph3{text-transform:none!important;letter-spacing:0!important;font-size:15.5px!important;font-weight:700;color:var(--ink)!important;margin:0 0 10px!important}
 header{transition:padding .18s}body.slim header{padding:7px 14px}
 body.slim #hdr{font-size:16px;display:flex;align-items:center;gap:8px}body.slim .hname{overflow:hidden;text-overflow:ellipsis}
+.hcol{display:flex;flex-direction:column;min-width:0;line-height:1.2;margin:-3px 0}.hcol .hname{white-space:nowrap}.empty.sidle{padding:18px 10px 8px}.chips.schips .chip.lnk{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;text-align:left}.schips .chip .ico{flex:0 0 auto}
+.hcol small{font-size:11.5px;font-weight:500;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hfam{flex:none;background:var(--pri);color:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
 .clsbox{margin:-4px 0 12px}.clschips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .clschip{border:1px solid #bfe0d1;background:var(--pri2);color:var(--pri);border-radius:99px;padding:4px 11px;font-size:13px;font-weight:600}.clschip[data-go]{cursor:pointer}
@@ -1204,11 +1206,18 @@ const SRCH={
    if(tw.some(w=>SRCH.near(t,w))){s+=5;continue}
    if(t.length>=5&&SRCH.words(body).some(w=>SRCH.near(t,w))){s+=2;continue}return 0}
   return s}};
+/* last pages opened, kept on this device only; used as shortcuts on the empty Search page */
+const RECENT={K:"elx-recent",ok:h=>{const i=h.slice(2);return h.startsWith("t-")?!!tById(i):h.startsWith("r-")?!!byId(i):h.startsWith("a-")?!!aById(i):false},
+ get(){try{const l=JSON.parse(localStorage.getItem(this.K)||"[]");return Array.isArray(l)?l.filter(x=>typeof x==="string"&&this.ok(x)).slice(0,4):[]}catch(e){return []}},
+ add(h){if(!this.ok(h))return;try{localStorage.setItem(this.K,JSON.stringify([h,...this.get().filter(x=>x!==h)].slice(0,4)))}catch(e){}}};
+const TRY=["t-t_molisch","r-drag","a-m_senna","a-a_dia"];
+function searchIdle(){const rc=RECENT.get(),tr=TRY.filter(x=>RECENT.ok(x)&&!rc.includes(x)).slice(0,4-rc.length),row=(t,l)=>l.length?`<div class="lbl">${t}</div><div class="chips schips">${l.map(x=>linkChip(x.slice(2))).join("")}</div>`:"";
+ return `<div class="empty sidle">Type to search tests, reagents, atlas entries and toxic plants.</div>${row("Recent",rc)}${row("Try",tr)}`}
 function search(){setHeader("Search",true);navOn("search");
- app.innerHTML=`<input class="search" id="q" placeholder="Test, reagent, atlas, compound…" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="res"></div>`;
+ app.innerHTML=`<input class="search" id="q" placeholder="Search tests, reagents & atlas" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="res"></div>`;
  const q=$("#q"),pick=(arr,f)=>{const v=q.value.trim();if(!v)return arr.map(x=>[x,1]);return arr.map(x=>[x,SRCH.score(v,...f(x))]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])};
  const run=()=>{const v=q.value.trim();
-  if(!v){$("#res").innerHTML=`<div class="empty">Type to search tests, reagents, atlas entries and toxic plants.</div>`;return}
+  if(!v){$("#res").innerHTML=searchIdle();bind();return}
   let ts=pick(T,t=>[t.n+" "+(CL[t.id]||""),t.aim+" "+t.pos+" "+t.pr.join(" ")]);
   let rs=pick(R,r=>[r.n+" "+r.a,r.u+" "+r.r+" "+r.p.map(p=>p.i.map(i=>i[0]).join(" ")).join(" ")]);
   let as=pick(A,a=>[a.n+" "+(a.lat||"")+" "+(a.en||"")+" "+(a.ar||""),a.ex+" "+(a.fam||"")+" "+a.f.join(" ")+" "+(asec(a.s)||{}).n]);
@@ -1242,7 +1251,7 @@ function reagent(id){const r=byId(id);if(!r)return home();setHeader(sec(r.s).n.r
  ${r.sf&&r.sf!=="—"?`<div class="card safety"><h3>${ico("warn")} Safety</h3>${esc(r.sf)}</div>`:""}
  ${r.nt?`<div class="card note"><h3>${ico("bulb")} Notes & tips</h3>${esc(r.nt)}</div>`:""}
  <div class="btnrow"><button class="btn pri" id="copy">Copy recipe</button></div>`;
- drawIng(r);bind();tickable();
+ drawIng(r);slimHead(r.n,$("#hdr").textContent,app.querySelector(".title"));bind();tickable();
  const sc=$("#sc");if(sc){sc.querySelectorAll("[data-f]").forEach(c=>c.onclick=()=>{factor=+c.dataset.f;sc.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===c));const v=$("#vol");if(v)v.value="";drawIng(r)});
   const v=$("#vol");if(v)v.oninput=()=>{const x=parseFloat(v.value);if(x>0){factor=x/r.y;sc.querySelectorAll("[data-f]").forEach(c=>c.classList.remove("on"));drawIng(r)}}}
  $("#copy").onclick=()=>copyText(recipeText(r))}
@@ -1259,7 +1268,7 @@ function test(id){const t=tById(id);if(!t)return testsHome();setHeader(tsec(t.c)
  ${t.ctl?`<div class="card"><h3>Controls</h3>${esc(t.ctl)}</div>`:""}
  ${t.pc.length?`<div class="card note"><h3>${ico("warn")} Precautions & sources of error</h3><ul class="pc">${t.pc.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}
  <div class="btnrow"><button class="btn pri" id="copy">Copy procedure</button></div>`;
- bind();tickable();zoomable();phDots();$("#copy").onclick=()=>copyText(testText(t));const rb=$("#rec");if(rb)rb.onclick=()=>recordResult(t)}
+ slimHead(t.n,$("#hdr").textContent,app.querySelector(".title"));bind();tickable();zoomable();phDots();$("#copy").onclick=()=>copyText(testText(t));const rb=$("#rec");if(rb)rb.onclick=()=>recordResult(t)}
 
 const APP_VERSION=self.APP_VERSION||"0.0.0",APP_BUILD="v"+APP_VERSION;
 const IMG_EXT=[".jpg",".jpeg",".JPG",".JPEG",".png",".PNG",".webp"];
@@ -1608,10 +1617,10 @@ function gallery(title,list,cap,hint,show){if(!show)return "";const f=(list||[])
  <div class="phline">${ico("image")} Not added yet${f?` – upload <b>${esc(f)}</b>`:""}</div></div>`}
 /* ===== ATLAS ENTRY PAGE (v44 style) ===== */
 let slimOff=null;
-function slimHead(title,sub){const h=$("#hdr"),s=$("#hsub"),t0=h.textContent,el=$("#ahead");if(!el)return;
+function slimHead(title,sub,el0){const h=$("#hdr"),s=$("#hsub"),t0=h.textContent,el=el0||$("#ahead");if(!el)return;
  const th=el.offsetTop+el.offsetHeight-$("header").offsetHeight;let on=false;
  const f=()=>{const y=window.scrollY,want=on?y>th-30:y>th+10;if(want===on)return;on=want;document.body.classList.toggle("slim",on);
-  if(on)h.innerHTML=`<span class="hname">${esc(title)}</span>${sub?`<span class="hfam">${esc(sub)}</span>`:""}`;else h.textContent=t0};
+  if(on)h.innerHTML=el0?`<span class="hcol"><span class="hname">${esc(title)}</span><small>${esc(sub)}</small></span>`:`<span class="hname">${esc(title)}</span>${sub?`<span class="hfam">${esc(sub)}</span>`:""}`;else h.textContent=t0};
  window.addEventListener("scroll",f,{passive:true});
  slimOff=()=>{window.removeEventListener("scroll",f);document.body.classList.remove("slim")}}
 function ahd(icon,title,right,amb){return `<div class="ah"><h3><span class="ib${amb?" amb":""}">${ico(icon)}</span><span>${esc(title)}</span></h3>${right||""}</div>`}
@@ -2106,7 +2115,8 @@ function calc(id){const c=CALCS.find(x=>x.id===id);if(!c)return tools();setHeade
  if(c.conv){$("#cv_g").oninput=()=>{cvSrc="g";cvRun()};$("#cv_m").oninput=()=>{cvSrc="m";cvRun()}}
  c.f.forEach(([k])=>$("#c_"+k).oninput=run);app.querySelectorAll(".cchips .chip").forEach(b=>b.onclick=()=>{$("#c_"+b.dataset.k).value=b.dataset.fill;run()});run();
  $("#ccopy").onclick=()=>last?copyText(last):toast("Enter values first");
- $("#cclr").onclick=()=>{c.f.forEach(([k,,def])=>$("#c_"+k).value=def!=null?def:"");if(c.conv){$("#cv_g").value="";$("#cv_m").value="";cvSrc="g"}run();const e=c.f.map(([k])=>$("#c_"+k)).find(i=>!i.value);if(e)e.focus({preventScroll:true});toast("Cleared")}}
+ $("#cclr").onclick=()=>{c.f.forEach(([k,,def])=>$("#c_"+k).value=def!=null?def:"");if(c.conv){$("#cv_g").value="";$("#cv_m").value="";cvSrc="g"}run();const e=c.f.map(([k])=>$("#c_"+k)).find(i=>!i.value);if(e)e.focus({preventScroll:true});toast("Cleared")};
+ slimHead(c.n,$("#hdr").textContent,app.querySelector(".title"));}
 
 /* ============ CONTENT LOADER (elixir-lab-content.xlsx) ============ */
 const CONTENT={source:"built-in",problems:[],file:"elixir-lab-content.xlsx"};
@@ -2472,7 +2482,7 @@ const OPH={C:"elixir-img",busy:false,
   if(navigator.onLine&&n>=tot){const o=this.st();o.done=1;this.save(o)}}finally{this.busy=false}},
  auto(){const cn=navigator.connection;if(cn&&(cn.saveData||/2g/.test(cn.effectiveType||"")))return;setTimeout(()=>this.run(),6000)}};
 addEventListener("online",()=>OPH.auto());
-function route(){document.body.classList.remove("trainer");try{SRES.off()}catch(e){}const h=location.hash.slice(1);window.scrollTo(0,0);GC.page(h);
+function route(){document.body.classList.remove("trainer");try{SRES.off()}catch(e){}const h=location.hash.slice(1);window.scrollTo(0,0);GC.page(h);RECENT.add(h);
  if(!h||h==="tests")return testsHome();if(h==="reagents")return home();if(h==="search")return search();if(h==="saved")return saved();if(h==="tools")return tools();if(h==="more")return more();if(h==="backup")return backup();if(h==="start")return location.replace("#ts-extr");if(h==="atlas")return atlasHome();if(h==="tox")return toxHome();if(h.startsWith("tox-"))return toxItem(h.slice(4));if(h.startsWith("calc-"))return calc(h.slice(5));if(h.startsWith("as-"))return asection(h.slice(3));if(h.startsWith("ag-"))return agroup(h.slice(3));if(h==="families")return families();if(h.startsWith("fam-"))return family(decodeURIComponent(h.slice(4)));if(h.startsWith("a-"))return atlasItem(h.slice(2));if(h==="about")return about();if(h==="results")return results();if(h.startsWith("sheet-"))return sheet(h.slice(6));if(h==="leaves")return leaves();if(h==="microscope-trainer")return microTrainer();if(h.startsWith("lw-"))return leafStep(+h.slice(3));if(h.startsWith("leaf-"))return leafView(h.slice(5));
  if(h.startsWith("ts-"))return tsection(h.slice(3));if(h.startsWith("s-"))return section(h.slice(2));
  if(h.startsWith("r-"))return reagent(h.slice(2));if(h.startsWith("t-"))return test(h.slice(2));home()}

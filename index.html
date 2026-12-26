@@ -485,13 +485,15 @@ h2.title i.toxb{font-size:12px;padding:2px 8px 2px 6px}
 /* ===== Toxic plants (reference section) ===== */
 .txgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:1fr;gap:12px;margin:0 0 14px}
 .txcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);cursor:pointer;display:flex;flex-direction:column;height:100%}
-.txph{position:relative;height:102px;background:#eef3f1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:12.5px;background-size:cover;background-position:center}
+.txph{position:relative;flex:1 1 auto;min-height:110px;background:#eef3f1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:12.5px;background-size:cover;background-position:center}
 .txph .ico{width:24px;height:24px}
-.txph>.toxb{position:absolute;top:8px;left:8px;margin:0;background:var(--warnbg);border:1px solid #f3c4bf;color:#b03a2e}
-.txb{padding:10px 12px 12px;min-width:0}
-.txb b{display:block;font-size:15.5px;line-height:1.25}
+.txb{flex:0 0 auto;padding:10px 12px 12px;min-width:0}
+.txb b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15.5px;line-height:1.25}
 .txb .ar{display:block;font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;font-size:15px;margin-top:3px;direction:rtl;text-align:right;color:var(--ink)}
 .txb .lat{display:block;font-style:italic;font-size:13.5px;color:var(--muted);margin-top:2px;border:0;background:none;border-radius:0;font-weight:400;padding:0;min-height:0;cursor:inherit}
+.txb .ar,.txb .lat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txb .txpart{display:flex;align-items:flex-start;gap:5px;font-size:12px;font-weight:500;line-height:1.3;color:#8a3a34;margin-top:6px}
+.txb .txpart i{width:6px;height:6px;margin-top:5px;border-radius:50%;background:#b3261e;flex:none}
 .txhero{display:block;width:100%;height:150px;border-radius:var(--r);background-color:#eef3f1;background-size:cover;background-position:center;position:relative;margin-bottom:12px}
 .txhero.ok{height:200px}
 .txhero>.toxb{position:absolute;top:10px;left:10px;margin:0;background:var(--warnbg);border:1px solid #f3c4bf;color:#b03a2e;z-index:1}
@@ -615,8 +617,8 @@ html.dark .toxnote.r{background:#3c1e1b;border:1px solid #6e3b35;color:#e18b84}
 html.dark .toxnote.r b{color:#df8e86}
 html.dark .toxnote.y{background:#3c331b;border:1px solid #6e5f35;color:#e2c283}
 html.dark .toxnote.y b{color:#e2c183}
-html.dark .txph{background:#24332d}
-html.dark .txph>.toxb{border:1px solid #6e3b35;color:#df8e86}
+html.dark .txph{background-color:#24332d}
+html.dark .txb .txpart{color:#e28883}
 html.dark .txhero{background-color:#24332d}
 html.dark .txhero>.toxb{border:1px solid #6e3b35;color:#df8e86}
 html.dark .txwarn{border:1px solid #6e3b35}
@@ -1666,14 +1668,15 @@ function atlasHome(){setHeader("Atlas",false);navOn("atlas");
 /* ===== TOXIC PLANTS (data in toxic-plants.js, kept out of the xlsx import) ===== */
 const txById=id=>(window.TOXPLANTS||[]).find(p=>p.id===id);
 const txSorted=()=>(window.TOXPLANTS||[]).slice().sort((a,b)=>(a.ord||99)-(b.ord||99));
-const txEmpty=`<span class="phfb txe">${ico("image")}<small>Your photo here</small></span>`;
+const txEmpty=`<span class="phfb txe">${ico("image")}<small>Photo not added yet</small></span>`;
 /* photos: the dashed placeholder stays when the file is missing (hydrate() would remove the box) */
 function txLoad(root){(root||app).querySelectorAll("[data-txsrc]").forEach(el=>{const s=el.dataset.txsrc;el.removeAttribute("data-txsrc");
  tryLoad(s,u=>{el.querySelectorAll(".txe").forEach(x=>x.remove());el.style.backgroundImage=`url("${u}")`;el.dataset.url=u;el.classList.add("ok")},()=>{})})}
 function txZoom(){app.querySelectorAll(".txz").forEach(w=>w.onclick=()=>{if(!w.dataset.url)return;modal(`<div class="zoombg" style="background-image:url('${w.dataset.url}')"></div><p class="aka" style="margin:10px 0 12px;text-align:center">${esc(w.dataset.cap||"")}</p><button class="btn wide" id="zc">Close</button>`,(m,close)=>{m.querySelector("#zc").onclick=close;m.querySelector(".zoombg").onclick=close})})}
+/* gallery card: first Arabic name only; the plant page shows them all */
 const toxCard=p=>`<div class="txcard" data-go="tox-${p.id}">
- <div class="txph"${p.img?` data-txsrc="${esc(encodeURI(imgSrc(p.img)))}"`:""}>${toxB({tox:"P"},1)}<span class="txe">${ico("image")}</span><span class="txe">Your photo here</span></div>
- <div class="txb"><b>${esc(p.en)}</b><span class="ar" dir="rtl" lang="ar">${esc(p.ar)}</span><span class="lat">${esc(p.lat)}</span></div></div>`;
+ <div class="txph"${p.img?` data-txsrc="${esc(encodeURI(imgSrc(p.img)))}"`:""}><span class="txe">${ico("image")}</span><span class="txe">Photo not added yet</span></div>
+ <div class="txb"><b>${esc(p.en)}</b><span class="ar" dir="rtl" lang="ar">${esc(String(p.ar||"").replace(/\s*\(.*$/,""))}</span><span class="lat">${esc(p.lat)}</span>${p.part?`<span class="txpart"><i></i><span>${esc(p.part)}</span></span>`:""}</div></div>`;
 function toxHome(){setHeader((window.TOXMETA||{}).title||"Toxic plants",true);navOn("atlas");
  app.innerHTML=`<input class="search" id="txq" placeholder="Oleander, Datura, Castor…" autocomplete="off" autocapitalize="off" spellcheck="false">
  <p class="psub" style="margin:0 0 16px;font-size:13.5px;line-height:1.45">${esc((window.TOXMETA||{}).sub||"")}</p><div id="txg"></div>`;

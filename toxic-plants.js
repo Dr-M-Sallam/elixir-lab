@@ -39,7 +39,7 @@ window.TOXPLANTS=[
  toxp:"Tropane alkaloids: hyoscyamine (atropine) and scopolamine (hyoscine)",
  sym:"Dry mouth and skin, dilated pupils, blurred vision, fast heartbeat and urinary retention; larger doses cause fever, confusion, hallucinations, amnesia and convulsions, sometimes coma and death",
  similar:["tx_datura","tx_henbane","tx_tree_tobacco"],gbif:false,
- src:"Sharma et al., Antioxidants 2021 · Euro+Med Plantbase, after Boulos, Flora of Egypt checklist 2009",img:"tx_datura_innoxia.jpg"},
+ src:"Sharma et al., Antioxidants 2021 · Euro+Med Plantbase, after Boulos, Flora of Egypt checklist 2009",img:"tx_datura_innoxia.jpg",photos:{lower:"tx_datura_innoxia-leaf-lower.jpg",petiole:"tx_datura_innoxia-hairs-petiole.jpg",veins:"tx_datura_innoxia-hairs-veins.jpg"}},
 
 {id:"tx_dumb_cane",ord:6,en:"Dumb cane",ar:"الديفنباخيا",lat:"Dieffenbachia seguine",fam:"Araceae",
  where:"A common houseplant, also planted along garden edges",

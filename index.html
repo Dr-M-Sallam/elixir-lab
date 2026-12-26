@@ -507,6 +507,7 @@ h2.title i.toxb{font-size:12px;padding:2px 8px 2px 6px}
 .txwarn ul{margin:0;padding-left:18px;color:#8e2b22;font-size:14px;line-height:1.5}
 .txwarn li+li{margin-top:5px}
 .txorg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.txorg.txorg4{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.txorg.txorg4 .pimg{height:auto!important;aspect-ratio:13/20}
 .txorg figure{margin:0;min-width:0}
 .txorg .pimg{width:100%!important;height:104px!important;border-radius:12px;background-size:cover;background-position:center}
 .txorg figcaption{display:block;text-align:center;font-size:12.5px;font-weight:600;color:var(--pri);margin-top:7px}
@@ -1694,7 +1695,7 @@ function toxItem(id){const p=txById(id);if(!p)return toxHome();setHeader((window
  <div class="card sc">${ahd("heartpulse","Symptoms")}<p style="margin:0">${esc(p.sym)}</p></div>
  <div class="txwarn"><h3>${ico("warn")}If poisoning is suspected</h3><ul><li>Call the Poison Control Centre immediately</li><li>Take a photo or a sample of the plant with you</li><li>Do not make anyone vomit</li><li>Call an ambulance (123 in Egypt) if the person is unwell, drowsy, fitting or has a slow or irregular heartbeat</li></ul></div>
  ${at?`<div class="mrow" data-go="a-${esc(p.atlas)}" style="margin-bottom:12px"><span class="sic">${ico("leaf")}</span><div><b>Open its page in the Atlas</b><small>${esc(at.n)} · Atlas</small></div><span class="chev">${ico("chev")}</span></div>`:""}
- <div class="card"><h3 class="ph3">Additional photos</h3><div class="txorg">${[["leaf","Leaf"],["flower","Flower"],["fruit","Fruit"]].map(([k,t])=>`<figure>${ph(org(k),"",p.en+" – "+t.toLowerCase())}<figcaption>${t}</figcaption></figure>`).join("")}</div></div>
+ <div class="card"><h3 class="ph3">Additional photos</h3><div class="txorg${O.lower?" txorg4":""}">${[...(O.lower?[["leaf","Leaf, upper surface"],["lower","Leaf, lower surface"]]:[["leaf","Leaf"]]),...[["petiole","Hairs on the petiole"],["veins","Hairs on the veins"]].filter(([k])=>O[k]),["flower","Flower"],["fruit","Fruit"]].map(([k,t])=>`<figure>${ph(org(k),"",p.en+" – "+t.toLowerCase())}<figcaption>${t}</figcaption></figure>`).join("")}</div></div>
  ${sim.length?`<div class="card"><div class="txhd"><h3 class="ph3">Similar-looking toxic plants</h3><small>How to tell them apart</small></div>${sim.map(s=>`<div class="txsim" data-go="tox-${s.id}"><div><b>${esc(s.en)}</b><small>${esc(s.lat)}</small></div><span class="chev">${ico("chev")}</span></div>`).join("")}</div>`:""}
  <p class="txsrc">Source: ${esc(src.join(" · "))}<br>${p.credit?`Photos:<bdi class="txcr" dir="rtl" lang="ar">${esc(p.credit)}</bdi>`:""}${esc((window.TOXMETA||{}).reviewed||"")}</p>`;
  bind();txLoad();txZoom();zoomable();slimHead(p.en,p.fam||"")}

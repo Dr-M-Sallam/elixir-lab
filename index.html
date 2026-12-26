@@ -557,6 +557,7 @@ details.mnote .mbody{margin-top:10px;font-size:14.5px;line-height:1.55;color:var
 .rcvals .pen{min-width:54px;height:46px;font-size:19px}
 .rccur{font-weight:600;color:var(--pri)}
 
+.mrow.famrow{padding-top:8px;padding-bottom:8px}.mrow.famrow .sic{width:36px;height:36px}.mrow.famrow small{margin-top:0;line-height:1.3}
 .mrow.throw{cursor:default}.mrow.throw>div{flex:1;min-width:0}.thseg{margin:9px 0 0;box-shadow:none}
 /* ===== DARK MODE: only active with <html class="dark"> ===== */
 html.dark{color-scheme:dark;--bg:#0f1a21;--card:#182730;--ink:#e6edf0;--muted:#9db0b9;--line:#2b3d47;--navy:#0b151b;--pri:#4fbf93;--pri2:#17372d;--gold:#f0b938;--char:#d9e0e3;--warn:#ff9a8f;--warnbg:#3b1f1e;--amber:#e3b04b;--amberbg:#352a14;--sh:0 1px 2px rgba(0,0,0,.35)}
@@ -1704,7 +1705,7 @@ function family(f){setHeader(f,true);navOn("atlas");
 function agroup(id){const g=agrp(id);if(!g)return atlasHome();setHeader(g.n,true);navOn("atlas");
  const fams=id==="plants"?famList():[];
  app.innerHTML=`<p class="psub" style="margin-top:4px">${esc(g.d)}</p>
- ${fams.length?`<div class="mrow" data-go="families" style="margin-bottom:14px"><span class="sic">${ico("sprout")}</span><div><b>Browse by family</b><small>${plural(fams.length,"family").replace("familys","families")} · Apiaceae, Fabaceae, Solanaceae…</small></div><span class="chev">${ico("chev")}</span></div>`:""}
+ ${fams.length?`<div class="mrow famrow" data-go="families" style="margin-bottom:14px"><span class="sic">${ico("sprout")}</span><div><b>Browse by family</b><small>${plural(fams.length,"family").replace("familys","families")}</small></div><span class="chev">${ico("chev")}</span></div>`:""}
  <div class="grid">${ASECS.filter(s=>s.g===id).map(s=>card("as-"+s.id,sico(s.ic,"atlas"),plural(A.filter(a=>a.s===s.id).length,id==="morph"?"term":"entry"),s.n,s.d)).join("")}</div>`;bind()}
 function secItems(id){const S=asec(id),it=A.filter(a=>a.s===id);if(((S||{}).g)!=="plants")return it;
  if(it.some(a=>+a.ord)&&!it.some(a=>a.cat))return it.slice().sort((x,y)=>((+x.ord||999)-(+y.ord||999))||x.n.localeCompare(y.n));
